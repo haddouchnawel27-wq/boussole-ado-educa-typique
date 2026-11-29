@@ -58,9 +58,9 @@
   C.act('rejouer', () => { cur = null; C.render(); });
   function fin(id, reussie, msg) {
     // compté une seule fois, même si l'écran se redessine
-    if (!cur.compte) { cur.compte = true; cur.monte = partieFinie(id, reussie); }
-    const monte = cur.monte;
-    return `<div class="card sauge center" style="margin-top:12px"><div class="big-emoji">${reussie ? '🎉' : '🌱'}</div><p>${msg}</p>
+    if (!cur.compte) { cur.compte = true; cur.monte = partieFinie(id, reussie); setTimeout(() => C.feter(reussie ? 'reussite' : 'effort'), 50); }
+    const monte = cur.monte, p = C.prenom();
+    return `<div class="card sauge center" style="margin-top:12px"><div class="big-emoji">${reussie ? '🎉' : '🌱'}</div>${p ? `<p><b>${reussie ? 'Bravo' : 'Bien essayé'} ${esc(p)} !</b></p>` : ''}<p>${msg}</p>
       ${monte ? '<p><b>⬆️ Niveau suivant débloqué !</b></p>' : ''}
       <div class="row" style="justify-content:center"><button class="btn primaire" data-act="rejouer">Rejouer</button><a class="btn" href="#/ludo">Autre jeu</a></div></div>`;
   }

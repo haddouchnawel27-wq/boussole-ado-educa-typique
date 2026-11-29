@@ -115,6 +115,7 @@
     if (!c) { sess.i++; return ecranRevision(); }
     const n = C.state.notions.find((x) => x.id === c.notionId);
     return `${ui.crumb('memoire', 'Labo mémoire')}
+      ${C.inviteRespi(sess.i > 0 && sess.i % 4 === 0, sess.i + ' cartes déjà réactivées, ton cerveau travaille bien 🧠')}
       ${ui.steps(sess.i + 1, sess.file.length)}
       <div class="card ${c.type === 'transfert' ? 'lavande' : 'bleu'}">
         <p class="muted small">${c.type === 'transfert' ? '🔁 Question de transfert · ' : ''}${n ? esc(n.titre) : 'Carte libre'} · carte ${sess.i + 1}/${sess.file.length}</p>

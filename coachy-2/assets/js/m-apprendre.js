@@ -11,21 +11,43 @@
 
   /* ---------------- IA (côté serveur uniquement) ---------------- */
   C.iaDispo = () => C.state.reglages.ia.actif && !!C.state.reglages.ia.code && location.protocol.startsWith('http');
-  C.ia = async function (mode, data) {
+  C.ia = async function (mode, data) { return (await C.iaComplet(mode, data)).affiche; };
+  C.anonymiser = function (t) {
+    const p = (C.state.profil.prenom || '').trim();
+    return p ? String(t).split(p).join('PRENOM') : String(t);
+  };
+  /* L'IA écrit « PRENOM » ; le vrai prénom n'est mis qu'ici, sur l'appareil. */
+  C.personnaliser = function (t) {
+    const p = (C.state.profil.prenom || '').trim();
+    t = String(t || '');
+    return p ? t.replace(/\bPRENOM\b/g, p) : t.replace(/,?\s*\bPRENOM\b\s*,?\s*/g, ' ').replace(/^\s+/, '').replace(/ ([.!?])/g, '$1');
+  };
+  C.iaComplet = async function (mode, data) {
     if (!C.iaDispo()) throw new Error('ia-off');
     const r = await fetch(new URL('/api/coachy-prof', location.origin).href, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-coachy-code': C.state.reglages.ia.code },
-      body: JSON.stringify(Object.assign({ mode, profil: profilPourIA() }, data)),
+      body: JSON.stringify(Object.assign({ mode, profil: profilPourIA() }, sansPrenom(data))),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status);
-    return j.text || '';
+    j.text = j.text || '';
+    j.affiche = C.personnaliser(j.text); // le texte brut (sans prénom) reste celui qu'on renvoie au serveur
+    return j;
   };
-  /* Seulement des besoins fonctionnels et des centres d'intérêt — jamais le prénom. */
+  /* Filet de sécurité : si l'ado a écrit son prénom dans un texte, il est remplacé avant l'envoi. */
+  function sansPrenom(data) {
+    const out = {};
+    Object.keys(data || {}).forEach((k) => {
+      const v = data[k];
+      out[k] = k === 'image' ? v : typeof v === 'string' ? C.anonymiser(v) : Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? C.anonymiser(x) : x)) : v;
+    });
+    return out;
+  }
+  /* Seulement des besoins fonctionnels, centres d'intérêt et accord — jamais le prénom. */
   function profilPourIA() {
     const p = C.state.profil;
-    return { classe: p.classe, objectifs: p.objectifs, besoins: p.besoins, appuis: p.appuis, interets: p.interets, energie: C.energie() };
+    return { classe: p.classe, objectifs: p.objectifs, besoins: p.besoins, appuis: p.appuis, interets: p.interets, energie: C.energie(), accord: p.accord };
   }
   function bandeauMode() {
     return C.iaDispo()
@@ -243,6 +265,7 @@
       <h1>${esc(n.titre)}</h1>
       <p class="muted small">${esc(n.matiere || '')}</p>
       ${ui.fold('🧰 Changer de mode', `<div class="grid">${MODES.map((m) => `<button class="tile" data-act="modeProf" data-arg="${m.id}|${n.id}"><span class="ico">${m.ico}</span><b>${m.titre}</b></button>`).join('')}</div>`)}
+      ${C.inviteRespi(idx > 0 && idx % 3 === 0, 'Tu as déjà fait ' + idx + ' étapes, bravo' + (C.prenom() ? ' ' + esc(C.prenom()) : '') + ' 🌿')}
       <div class="card" style="margin-top:12px">
         ${ui.steps(idx + 1, 9)}
         <p class="muted small">Étape ${idx + 1} sur 9</p>
@@ -320,7 +343,7 @@
     if (C.iaDispo() && n.etapes.exo) {
       el.disabled = true;
       try {
-        const t = await C.ia('indice', { notion: n.titre, cours: (n.texte || '').slice(0, 6000), exercice: n.etapes.exo, niveau: indiceNiveau + 1, dejaDonnes: C.$$('#indices .bulle').map((b) => b.innerText) });
+        const t = await C.ia('indice', { notion: n.titre, cours: (n.texte || '').slice(0, 6000), exercice: n.etapes.exo, niveau: indiceNiveau + 1, dejaDonnes: C.$$('#indices .bulle').map((b) => C.anonymiser(b.innerText)) });
         zone.insertAdjacentHTML('beforeend', `<div class="bulle"><b>Indice ${indiceNiveau + 1}</b><br>${esc(t)}</div>`);
       } catch (e) { zone.insertAdjacentHTML('beforeend', `<div class="bulle sobre">⚠️ IA indisponible (${esc(e.message)}). Voici un indice de méthode :<br>${C.acc(INDICES[Math.min(indiceNiveau, 4)])}</div>`); }
       el.disabled = false;
@@ -368,7 +391,8 @@
     const n = notionById(id);
     C.state.reussites.push({ id: C.uid(), at: Date.now(), text: 'J\'ai fait le parcours complet de « ' + n.titre + ' »', auto: true });
     C.save();
-    C.dialog('🎉 Parcours terminé', `<p>Bravo ! Tu as travaillé « ${esc(n.titre)} » en 9 étapes. Attention : <b>réussir aujourd'hui ne veut pas encore dire « acquis »</b>. C'est en réactivant demain, dans 3 jours et dans une semaine que ça s'installe pour de bon.</p>
+    C.feter('fini');
+    C.dialog('🎉 Parcours terminé', `<p>Bravo${C.prenom() ? ' ' + esc(C.prenom()) : ''} ! Tu as travaillé « ${esc(n.titre)} » en 9 étapes. Attention : <b>réussir aujourd'hui ne veut pas encore dire « acquis »</b>. C'est en réactivant demain, dans 3 jours et dans une semaine que ça s'installe pour de bon.</p>
       <p>Qu'est-ce qui t'a le plus aidé{e|} dans ce parcours ?</p>
       <div class="chips" data-groupe="aide-notion">${['Le découpage en morceaux', 'L\'écoute audio', 'L\'exemple concret', 'Les indices', 'Redire avec mes mots', 'Les cartes mémoire'].map((x) => `<button class="chip" data-act="toggle" data-val="${x}" aria-pressed="false">${x}</button>`).join('')}</div>
       <button class="btn primaire plein" style="margin-top:12px" data-act="notionFinOk">Garder comme découverte</button>`);
@@ -421,11 +445,70 @@
     const [mode, id] = arg.split('|'), n = notionById(id), out = C.$('#ia-out');
     el.disabled = true; out.innerHTML = '<p class="muted">⏳ Coachy réfléchit…</p>';
     try {
-      const t = await C.ia(mode, { notion: n.titre, matiere: n.matiere, cours: (n.texte || '').slice(0, 8000) });
-      out.innerHTML = `<div class="bulle" style="white-space:pre-wrap">${esc(t)}</div>${ui.lire(t)}<p class="muted small">L'IA peut se tromper : compare toujours avec ta leçon.</p>`;
+      const j = await C.iaComplet(mode, { notion: n.titre, matiere: n.matiere, cours: (n.texte || '').slice(0, 8000) });
+      const t = j.affiche;
+      out.innerHTML = `<div class="bulle" style="white-space:pre-wrap">${esc(t)}</div>${ui.lire(t)}<p class="muted small">L'IA peut se tromper : compare toujours avec ta leçon.</p>
+        <div class="row"><button class="btn" data-act="outil" data-arg="respiration">🫧 Une pause respiration avant de répondre</button></div>
+        <div class="card sauge" style="margin-top:10px"><label class="lbl" for="corr-rep">✍️ Je réponds à la question de Coachy</label>
+        <textarea id="corr-rep" rows="3" placeholder="Ma réponse, avec mes mots"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn primaire" data-act="corriger">Vérifier ma réponse</button>${ui.ecouter('corr-rep')}<button class="btn discret" data-act="corrigerVoir">Montre-moi la correction</button></div>
+        <div id="corr-out" aria-live="polite"></div></div>`;
+      corr = { id, question: j.text, essais: 0, fini: false }; // texte brut : jamais le prénom
     } catch (e) { out.innerHTML = `<div class="bulle sobre">⚠️ IA indisponible : ${esc(e.message)}</div>`; }
     el.disabled = false;
   });
+
+  /* Je réponds → Coachy vérifie. Juste : il confirme. Sinon : ce qui est bien +
+     un indice, sans la réponse. Corrigé pas à pas après 2 essais, ou sur demande. */
+  let corr = null;
+  const ESSAIS_AVANT_CORRIGE = 2;
+  function boutonsCorr(off) { C.$$('[data-act="corriger"],[data-act="corrigerVoir"]').forEach((b) => (b.disabled = off)); }
+  function attente(on) {
+    const w = C.$('#corr-wait');
+    if (on && !w) C.$('#corr-out').insertAdjacentHTML('beforeend', '<p class="muted small" id="corr-wait">⏳ Coachy lit ta réponse…</p>');
+    if (!on && w) w.parentNode.removeChild(w);
+  }
+  async function demanderCorrection(montrer) {
+    const n = notionById(corr.id), out = C.$('#corr-out'), champ = C.$('#corr-rep');
+    if (!out || !n) return;
+    const reponse = champ ? champ.value.trim() : '';
+    if (!montrer && !reponse) { C.toast('Écris d\'abord ta réponse, même un petit bout'); return; }
+    if (!montrer) corr.essais++;
+    boutonsCorr(true); attente(true);
+    try {
+      const j = await C.iaComplet('corriger', { notion: n.titre, matiere: n.matiere, cours: (n.texte || '').slice(0, 8000), question: corr.question, reponse, essai: corr.essais, montrer: !!montrer });
+      attente(false);
+      const v = j.verdict;
+      if (v === 'corrige') {
+        corr.fini = true;
+        out.insertAdjacentHTML('beforeend', `<div class="bulle sobre" style="white-space:pre-wrap"><b>📖 La correction pas à pas</b><br>${esc(j.affiche)}</div>${ui.lire(j.affiche)}
+          <p class="small muted">${C.acc('Ce n\'est pas grave d\'avoir eu besoin de la correction : c\'est comme ça qu\'on apprend. Relis-la, puis essaie de la redire avec tes mots.')}</p>
+          <button class="btn" data-act="outil" data-arg="respiration">🫧 Respirer un moment</button>`);
+        C.feter('effort');
+      } else if (v === 'juste') {
+        corr.fini = true;
+        out.insertAdjacentHTML('beforeend', `<div class="bulle sobre" style="white-space:pre-wrap"><b>✅ ${esc(C.bravo())}</b><br>${esc(j.affiche)}</div>`);
+        C.state.reussites.push({ id: C.uid(), at: Date.now(), text: 'J\'ai répondu juste à la question de Coachy sur « ' + n.titre + ' »' + (corr.essais > 1 ? ' (en ' + corr.essais + ' essais)' : ''), auto: true });
+        C.save();
+        C.feter('reussite');
+      } else {
+        const titre = v === 'partiel' ? '🟡 Tu y es presque' : '🔄 Pas encore, et c\'est normal';
+        out.insertAdjacentHTML('beforeend', `<div class="bulle" style="white-space:pre-wrap"><b>${titre}</b> <span class="small muted">(essai ${corr.essais})</span><br>${esc(j.affiche)}</div>
+          ${corr.essais < ESSAIS_AVANT_CORRIGE ? '<button class="btn" data-act="outil" data-arg="respiration">🫧 Respirer avant de réessayer</button>' : ''}`);
+        if (corr.essais >= ESSAIS_AVANT_CORRIGE) {
+          out.insertAdjacentHTML('beforeend', `<p class="small">${C.acc('Tu as cherché 2 fois, bravo pour ta persévérance 💪 Voici la correction :')}</p>`);
+          return demanderCorrection(true);
+        }
+      }
+    } catch (e) {
+      attente(false);
+      out.insertAdjacentHTML('beforeend', `<div class="bulle sobre">⚠️ ${esc(e.message)}</div>`);
+      if (!montrer) corr.essais = Math.max(0, corr.essais - 1);
+    }
+    boutonsCorr(corr.fini);
+  }
+  C.act('corriger', () => { if (corr && !corr.fini) demanderCorrection(false); });
+  C.act('corrigerVoir', () => { if (corr && !corr.fini) demanderCorrection(true); });
 
   /* ======================= DÉCODEUR DE CONSIGNE ======================= */
   function ecranConsigne() {

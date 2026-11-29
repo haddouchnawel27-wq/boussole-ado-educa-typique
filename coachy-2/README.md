@@ -60,6 +60,24 @@ Aucune donnée médicale n'est stockée : uniquement des formulations « ce qui 
 Garanties : clé jamais dans l'appli · code d'accès · limite de 40 demandes/heure · `store:false` · seul le **profil fonctionnel**
 (sans prénom) et le texte du cours sont envoyés · consigne serveur : **jamais la réponse d'un exercice**, indices progressifs.
 
+### « Je réponds » : la correction (mode IA)
+
+Sous chaque explication, l'ado répond à la question de vérification. Si c'est **juste**, Coachy confirme, félicite et ajoute une réussite.
+Si c'est **presque juste ou faux**, il dit ce qui est déjà bien et donne **un indice, sans la réponse**. Le **corrigé pas à pas** arrive
+après 2 essais, ou tout de suite sur « Montre-moi la correction ».
+
+### Ton personnalisé, valorisation, pauses, vigilance
+
+- **Prénom** : l'IA écrit le repère `PRENOM`, remplacé par le vrai prénom **sur l'appareil**. Avant chaque envoi, le prénom est aussi
+  retiré de tous les textes (cours, réponses…) : il ne part jamais vers le serveur (vérifié par test).
+- **Ton** : doux, encourageant, valorisation concrète de l'effort ; accord féminin/masculin selon le profil.
+- **Petites fêtes** : pluie d'étoiles + message (« Bravo Leïna ! ») à chaque réussite, mission, routine ou partie gagnée.
+  Coupées par « Couper les animations » (le message reste).
+- **Pauses respiration** proposées (jamais imposées) : toutes les 3 étapes d'une notion, toutes les 4 cartes de révision,
+  après une explication et avant de réessayer. Réglable.
+- **« Tu es toujours avec moi ? »** : sur les écrans d'apprentissage et de révision, après 4 minutes sans activité (réglable : 3 à 8 min),
+  Coachy demande doucement si l'ado a décroché, avec 4 réponses (je suis là · j'avais décroché · respirer · vraie pause).
+
 ## À valider par Nawel
 
 - [ ] Les 4 invocations et 4 versets (`assets/js/data.js` → `D.invocations`, `D.versets`) : texte arabe, phonétique, traduction, références. Passer `statut` à `'valide'` après relecture.

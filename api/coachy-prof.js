@@ -11,7 +11,7 @@ const MODEL = process.env.COACHY_MODEL || 'gpt-5.6-terra';
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 40;
 const rateBuckets = new Map();
-const MODES = ['ping', 'explique', 'autrement', 'indice', 'ocr'];
+const MODES = ['ping', 'explique', 'autrement', 'indice', 'corriger', 'ocr'];
 
 const BESOINS = {
   attention: 'attention fluctuante', lire: 'lecture, écriture et calcul coûteux', visuel: 'fatigue visuelle sur les pages chargées',
@@ -51,6 +51,8 @@ function normalize(raw) {
     notion: txt(b.notion, 200), matiere: txt(b.matiere, 80), cours: txt(b.cours, 8000), exercice: txt(b.exercice, 2000),
     niveau: Math.max(1, Math.min(5, Number(b.niveau) || 1)),
     dejaDonnes: (Array.isArray(b.dejaDonnes) ? b.dejaDonnes : []).slice(0, 6).map((x) => txt(x, 600)),
+    question: txt(b.question, 3000), reponse: txt(b.reponse, 2000),
+    essai: Math.max(1, Math.min(5, Number(b.essai) || 1)), montrer: b.montrer === true,
     image,
     profil: {
       classe: txt(p.classe, 20),
@@ -58,6 +60,7 @@ function normalize(raw) {
       besoins: liste(p.besoins, BESOINS), appuis: liste(p.appuis, APPUIS),
       interets: (Array.isArray(p.interets) ? p.interets : []).slice(0, 6).map((x) => txt(x, 40)),
       energie: ['basse', 'moyenne', 'haute', 'inconnue'].includes(p.energie) ? p.energie : 'inconnue',
+      accord: p.accord === 'm' ? 'm' : p.accord === 'f' ? 'f' : '',
     },
   };
 }
@@ -67,12 +70,19 @@ function systemPrompt(d) {
   return `Tu es « Coachy », le prof autrement d'Educa-Typique : un assistant pédagogique pour adolescent·es neuroatypiques, construit avec une neuropédagogue.
 Tu tutoies l'élève, avec chaleur et respect, sans jamais l'infantiliser.
 
+TON ET RELATION :
+- Ton très doux, rassurant et encourageant, comme une coach bienveillante.
+- Appelle l'élève par son prénom en écrivant exactement le mot PRENOM (en majuscules) : il sera remplacé par son vrai prénom sur son appareil. Une fois par réponse, pas plus. Ne devine jamais un prénom.
+- Valorise chaque effort de façon concrète et sincère (« tu as bien repéré… », « tu t'es accrochée… »), jamais de façon vague ou excessive.
+- Si la réponse est longue ou si l'énergie est basse, propose à la fin une petite pause respiration (« Prends trois respirations douces avant de continuer. »).
+
 PROFIL FONCTIONNEL (pas un diagnostic) :
 - Classe : ${p.classe || 'non précisée'} ; objectifs : ${p.objectifs.join(', ') || 'non précisés'}
 - Ce qui lui coûte : ${p.besoins.join(' ; ') || 'non précisé'}
 - Ses points d'appui : ${p.appuis.join(' ; ') || 'non précisés'}
 - Centres d'intérêt : ${p.interets.join(', ') || 'non précisés'}
 - Énergie du jour : ${p.energie}${p.energie === 'basse' ? ' → fais TRÈS court, une seule idée, propose une pause.' : ''}
+- Accords : ${p.accord === 'f' ? 'parle-lui au féminin (prête, fière, accrochée)' : p.accord === 'm' ? 'parle-lui au masculin (prêt, fier, accroché)' : 'évite les accords genrés'}
 
 RÈGLES DE FORME (neuroergonomie) :
 - Phrases courtes. Une idée par ligne. 120 mots maximum sauf demande contraire.
@@ -81,7 +91,7 @@ RÈGLES DE FORME (neuroergonomie) :
 - Exemples concrets, de préférence liés au commerce, aux prix, à la vie quotidienne ou aux centres d'intérêt.
 
 RÈGLES DE FOND :
-- Ne donne JAMAIS la réponse finale d'un exercice. Étaye : indices progressifs, questions, méthode.
+- Ne donne JAMAIS la réponse finale d'un exercice, SAUF si la tâche demande explicitement le corrigé. Étaye : indices progressifs, questions, méthode.
 - N'invente aucun fait. Si le cours fourni est incomplet ou ambigu, dis-le et invite à vérifier avec le professeur.
 - Aucun diagnostic, aucune remarque sur la santé. Valorise l'effort, jamais de jugement.
 - Si l'élève exprime une détresse ou un danger, invite-la/le à parler à un adulte de confiance et rappelle le 3114 (24 h/24) ou le 112.`;
@@ -92,7 +102,17 @@ function userPrompt(d) {
   if (d.mode === 'explique') return `${ctx}\n\nTÂCHE : explique cette notion simplement, dans cet ordre :\n1. À quoi ça sert (une phrase).\n2. L'idée principale en 2 ou 3 phrases courtes.\n3. Un exemple concret de la vie quotidienne.\n4. Une question pour vérifier que l'élève a compris (sans la réponse).`;
   if (d.mode === 'autrement') return `${ctx}\n\nTÂCHE : l'élève n'a pas compris la première explication. Explique AUTREMENT : par une analogie concrète (idéalement liée à ses centres d'intérêt ou au commerce), puis redis l'idée en une phrase, puis propose de la redire avec ses mots.`;
   if (d.mode === 'indice') return `${ctx}\n\nEXERCICE :\n${d.exercice}\n\nINDICES DÉJÀ DONNÉS :\n${d.dejaDonnes.join('\n---\n') || 'aucun'}\n\nTÂCHE : donne UNIQUEMENT l'indice n°${d.niveau} (sur 5), plus précis que les précédents mais SANS donner la réponse finale ni le résultat. Niveau 1 = reformuler la consigne ; 2 = repérer les données ; 3 = méthode du cours ; 4 = première étape guidée ; 5 = vérifier sa démarche. 60 mots maximum. Termine par une question qui relance l'élève.`;
+  if (d.mode === 'corriger' && d.montrer) return `${ctx}\n\nEXPLICATION ET QUESTION POSÉES À L'ÉLÈVE :\n${d.question}\n\nRÉPONSE DE L'ÉLÈVE :\n${d.reponse || '(pas de réponse)'}\n\nTÂCHE : l'élève a demandé le corrigé (ou a déjà essayé plusieurs fois). Donne le CORRIGÉ de la question, expliqué pas à pas en 3 à 5 étapes courtes et numérotées. Si une partie de sa réponse était juste, dis-le d'abord. Termine par une phrase encourageante, sans jugement.`;
+  if (d.mode === 'corriger') return `${ctx}\n\nEXPLICATION ET QUESTION POSÉES À L'ÉLÈVE :\n${d.question}\n\nRÉPONSE DE L'ÉLÈVE (essai n°${d.essai}) :\n${d.reponse}\n\nTÂCHE : évalue cette réponse à la question de vérification. Juge le SENS, sois tolérant sur l'orthographe et la formulation.\nLa PREMIÈRE ligne doit être exactement « VERDICT: JUSTE », « VERDICT: PARTIEL » ou « VERDICT: FAUX ».\nEnsuite :\n- si JUSTE : confirme-le et explique en 2 phrases pourquoi c'est juste ;\n- sinon : dis d'abord ce qui est déjà bien, puis donne UN seul indice, SANS donner la réponse, et termine par une question qui relance. 70 mots maximum.`;
   return '';
+}
+
+/* Première ligne « VERDICT: … » → verdict séparé du texte montré à l'élève. */
+function parseVerdict(text, montrer) {
+  if (montrer) return { verdict: 'corrige', text: text.trim() };
+  const m = String(text).match(/^\s*VERDICT\s*:\s*(JUSTE|PARTIEL|FAUX)\s*\.?\s*\n?/i);
+  if (!m) return { verdict: 'inconnu', text: text.trim() };
+  return { verdict: m[1].toLowerCase(), text: text.slice(m[0].length).trim() };
 }
 
 function extractOutputText(response) {
@@ -137,6 +157,8 @@ module.exports = async function handler(req, res) {
   if (d.mode === 'ocr' && !d.image) return res.status(400).json({ error: 'Photo manquante ou format non pris en charge.' });
   if (d.mode === 'indice' && !d.exercice) return res.status(400).json({ error: "Écris d'abord l'exercice." });
   if ((d.mode === 'explique' || d.mode === 'autrement') && !d.cours && !d.notion) return res.status(400).json({ error: 'Ajoute le texte de ton cours.' });
+  if (d.mode === 'corriger' && !d.question) return res.status(400).json({ error: 'Question manquante.' });
+  if (d.mode === 'corriger' && !d.montrer && !d.reponse.trim()) return res.status(400).json({ error: "Écris d'abord ta réponse." });
 
   try {
     const r = await fetch('https://api.openai.com/v1/responses', {
@@ -148,10 +170,11 @@ module.exports = async function handler(req, res) {
     if (!r.ok) return res.status(r.status === 429 ? 429 : 502).json({ error: r.status === 429 ? 'Limite IA atteinte pour le moment.' : "L'IA n'a pas répondu correctement. Réessaie." });
     const text = extractOutputText(response).replace(/\*+/g, '');
     if (!text) return res.status(502).json({ error: "L'IA n'a pas renvoyé de texte." });
+    if (d.mode === 'corriger') { const v = parseVerdict(text, d.montrer); return res.status(200).json({ text: v.text, verdict: v.verdict }); }
     return res.status(200).json({ text });
   } catch (e) {
     return res.status(502).json({ error: 'Connexion au moteur IA impossible.' });
   }
 };
 
-module.exports._internals = { normalize, systemPrompt, userPrompt, buildRequest };
+module.exports._internals = { normalize, systemPrompt, userPrompt, buildRequest, parseVerdict };

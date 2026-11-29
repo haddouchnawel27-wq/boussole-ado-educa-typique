@@ -225,7 +225,7 @@
       <div class="row" style="margin-top:8px"><button class="btn primaire" data-act="reAjout">Ajouter</button>${ui.ecouter('re-t')}${l.length > 2 ? '<button class="btn" data-act="reHasard">🎲 Relire une réussite</button>' : ''}</div></div>
       <div class="card" style="margin-top:12px">${l.length ? `<ul class="liste">${l.slice(0, 60).map((r) => `<li><span>${r.auto ? '✨' : '🌱'}</span><span class="grow">${esc(r.text)}<br><span class="muted small">${C.fmtDate(r.at)}</span></span></li>`).join('')}</ul>` : ui.vide('Ton premier pas peut être tout petit : « J\'ai ouvert Coachy » compte !')}</div>`;
   }
-  C.act('reAjout', () => { const t = C.$('#re-t').value.trim(); if (!t) return; C.state.reussites.push({ id: C.uid(), at: Date.now(), text: t }); C.save(); C.toast('🌱 Bravo !'); C.rerender(); });
+  C.act('reAjout', () => { const t = C.$('#re-t').value.trim(); if (!t) return; C.state.reussites.push({ id: C.uid(), at: Date.now(), text: t }); C.save(); C.rerender(); C.feter('fini'); });
   C.act('reHasard', () => { const r = C.pick(C.state.reussites); C.dialog('🌱 Souviens-toi', `<div class="bulle" style="font-size:1.15rem">${esc(r.text)}</div><p class="muted small">${C.fmtDate(r.at)}</p><p>Tu l'as fait. Tu peux le refaire.</p>`); });
 
   /* ======================= PENSÉES PIÈGES (TCC) ======================= */

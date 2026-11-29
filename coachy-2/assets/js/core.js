@@ -35,7 +35,7 @@
       v: VERSION,
       creeLe: Date.now(),
       profil: { prenom: '', accord: 'f', classe: '', objectifs: [], besoins: [], appuis: [], interets: [], preset: null, configure: false },
-      reglages: { taille: 17, dys: false, contraste: false, calme: false, audio: false, focus: false, spirituel: false, voixVitesse: 0.95, minuteur: true, ia: { actif: false, code: '' } },
+      reglages: { taille: 17, dys: false, contraste: false, calme: false, audio: false, focus: false, spirituel: false, voixVitesse: 0.95, minuteur: true, vigie: true, vigieMin: 4, pausesRespi: true, ia: { actif: false, code: '' } },
       jour: { date: '', meteo: '', batterie: null, mission: '', missionFaite: false },
       historique: [],
       notions: [],
@@ -285,6 +285,68 @@
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   };
 
+  /* ---------------- valorisation & petites fêtes ---------------- */
+  C.prenom = () => (C.state.profil.prenom || '').trim();
+  const BRAVOS = {
+    reussite: ['Bravo{P} ! C\'est juste 🌟', 'Yes{P} ! Tu l\'as trouvé 💫', 'Bien joué{P} ! Ton cerveau a bossé 🧠', 'Magnifique{P}, c\'est exactement ça ✨'],
+    effort: ['Merci{P} d\'avoir cherché : c\'est ça qui fait apprendre 🌱', 'Courage{P}, tu t\'es accroché{e|} et ça compte 💪', 'Continue comme ça{P}, chaque essai fait grandir ton cerveau 🌿'],
+    fini: ['Mission accomplie{P} ! 🎉', 'Tu l\'as fait{P} ! Sois fi{ère|er} de toi 🌟', 'Bravo{P}, une marche de plus 🪜'],
+  };
+  C.bravo = function (type) {
+    const p = C.prenom();
+    return C.acc(C.pick(BRAVOS[type || 'reussite'] || BRAVOS.reussite).replace('{P}', p ? ' ' + p : ''));
+  };
+  /* Petite pluie d'étoiles douce (coupée si « animations » désactivées) + message. */
+  C.feter = function (type) {
+    const msg = C.bravo(type);
+    C.toast(msg);
+    if (navigator.vibrate && type !== 'effort') navigator.vibrate([30, 40, 30]);
+    if (document.body.classList.contains('calme') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const box = document.createElement('div');
+    box.className = 'fete'; box.setAttribute('aria-hidden', 'true');
+    const sym = type === 'effort' ? ['🌱', '🌿', '💚'] : ['⭐', '✨', '🌟', '💫'];
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement('span');
+      s.textContent = C.pick(sym);
+      s.style.left = C.rand(5, 95) + '%';
+      s.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+      s.style.fontSize = C.rand(18, 30) + 'px';
+      box.appendChild(s);
+    }
+    document.body.appendChild(box);
+    setTimeout(() => box.parentNode && box.parentNode.removeChild(box), 2600);
+  };
+
+  /* Invitation douce (jamais imposée) à une pause respiration pendant le travail. */
+  C.inviteRespi = function (afficher, motif) {
+    if (!afficher || C.state.reglages.pausesRespi === false) return '';
+    return `<div class="card sauge invite-respi" style="margin-bottom:12px"><span>${motif}<br><b>Une petite pause respiration ?</b></span>
+      <button class="btn sauge" data-act="outil" data-arg="respiration">🫧 Oui, 1 minute</button></div>`;
+  };
+
+  /* ---------------- « Tu es toujours avec moi ? » ----------------
+     Sur les écrans de travail à l'écran (apprendre, mémoire), si rien ne bouge
+     pendant quelques minutes, Coachy vérifie doucement si l'ado a décroché. */
+  const ECRANS_VIGIE = ['apprendre', 'memoire'];
+  let derniereAction = Date.now(), vigieT = null;
+  ['pointerdown', 'keydown', 'input', 'scroll'].forEach((ev) => document.addEventListener(ev, () => { derniereAction = Date.now(); }, { passive: true, capture: true }));
+  function vigie() {
+    const r = C.state.reglages;
+    if (r.vigie === false || !ECRANS_VIGIE.includes(courant.name) || document.hidden) return;
+    const d = C.$('#dlg');
+    if (d && d.open) return;
+    if (Date.now() - derniereAction < (r.vigieMin || 4) * 60e3) return;
+    derniereAction = Date.now();
+    const p = C.prenom();
+    C.dialog('👋 Petit check', `<div class="bulle" style="font-size:1.08rem">${p ? C.esc(p) + ', t' : 'T'}u es toujours avec moi ? 🙂<br><span class="small muted">Aucun souci si tu as décroché : ça arrive à tous les cerveaux.</span></div>
+      <button class="choice" data-act="vigieOk"><span class="ico">🙋</span><b>Oui, je suis là !</b></button>
+      <button class="choice" data-act="contexte" data-arg="decroche"><span class="ico">🎈</span><b>J'avais décroché</b></button>
+      <button class="choice" data-act="outil" data-arg="respiration"><span class="ico">🫧</span><b>Une pause respiration</b></button>
+      <button class="choice" data-act="contexte" data-arg="pause"><span class="ico">☕</span><b>J'ai besoin d'une vraie pause</b></button>`);
+    C.compter('vigie');
+  }
+  C.act('vigieOk', () => { C.close(); C.toast(C.acc('Top' + (C.prenom() ? ' ' + C.prenom() : '') + ', on continue ensemble 💪')); });
+
   /* ---------------- démarrage ---------------- */
   C.start = function () {
     C.appliquerReglages();
@@ -293,6 +355,7 @@
     C.$('#dlg').addEventListener('close', () => { if (C.stopDialogTimers) C.stopDialogTimers(); window.speechSynthesis && window.speechSynthesis.cancel(); });
     if (C.premiereVisite || !C.state.profil.configure) { if (!/^#\/(bienvenue|reglages)/.test(location.hash)) location.replace('#/bienvenue'); }
     C.render();
+    clearInterval(vigieT); vigieT = setInterval(vigie, 20e3);
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }

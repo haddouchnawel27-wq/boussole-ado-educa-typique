@@ -207,6 +207,7 @@
     if (r.cout === 'fluide' && r.duree) C.proposer('Un round de ' + r.duree + ' min, ça peut bien marcher pour moi', 'Checkpoint de round', 'action');
     C.compter('rounds'); C.save();
     rd = { etape: 'suite', round: r }; C.render();
+    C.feter(r.verdict === 'fait' ? 'fini' : 'effort');
   });
   function ecranSuite() {
     const basse = C.faibleEnergie();
@@ -281,7 +282,7 @@
   C.act('dcModele', (el, m) => { dc().tache = C.$('#dc-t').value || m; dc().etapes = MODELES[m].map((t) => ({ t, fait: false })); C.save(); C.rerender(); });
   C.act('dcAjout', () => { const v = C.$('#dc-e').value.trim(); if (!v) return; dc().tache = C.$('#dc-t').value; dc().etapes.push({ t: v, fait: false }); C.save(); C.rerender(); setTimeout(() => C.$('#dc-e') && C.$('#dc-e').focus(), 0); });
   C.act('dcSuppr', (el, i) => { dc().etapes.splice(+i, 1); C.save(); C.rerender(); });
-  C.onInput('dcCoche', (el) => { const e = dc().etapes[+el.dataset.arg]; e.fait = el.checked; C.save(); if (dc().etapes.every((x) => x.fait)) { C.state.reussites.push({ id: C.uid(), at: Date.now(), text: 'Tâche terminée marche par marche : ' + (dc().tache || 'ma tâche'), auto: true }); C.save(); C.toast('🌱 Toutes les marches sont faites !'); } C.rerender(); });
+  C.onInput('dcCoche', (el) => { const e = dc().etapes[+el.dataset.arg]; e.fait = el.checked; C.save(); if (dc().etapes.every((x) => x.fait)) { C.state.reussites.push({ id: C.uid(), at: Date.now(), text: 'Tâche terminée marche par marche : ' + (dc().tache || 'ma tâche'), auto: true }); C.save(); C.rerender(); C.feter('fini'); return; } C.rerender(); });
   C.act('dcRound', () => { const e = dc().etapes.find((x) => !x.fait) || dc().etapes[0]; preparerRound({ mission: e.t, etape: 3 }); C.go('organise/round'); });
   C.act('dcPlanning', () => { dc().etapes.filter((e) => !e.fait).forEach((e) => C.state.planning.push({ id: C.uid(), date: C.today(), titre: (dc().tache ? dc().tache + ' — ' : '') + e.t, fait: false, at: Date.now() })); C.save(); C.toast('📅 Ajouté à ton planning d\'aujourd\'hui'); });
   C.act('dcVider', () => { C.state.decoupage = { tache: '', etapes: [] }; C.save(); C.rerender(); });
@@ -336,7 +337,7 @@
       ${ui.fold('➕ Créer une routine', '<input id="rt-n" type="text" placeholder="Nom (ex. : 🏃 Sport)"><button class="btn primaire" style="margin-top:8px" data-act="rtCreer">Créer</button>')}`;
   }
   const rt = (id) => C.state.routines.find((x) => x.id === id);
-  C.onInput('rtCoche', (el) => { const [id, i] = el.dataset.arg.split('|'), r = rt(id); r.etapes[+i].fait = el.checked; C.save(); if (r.etapes.every((e) => e.fait)) { C.toast('✅ Routine complète !'); } C.rerender(); });
+  C.onInput('rtCoche', (el) => { const [id, i] = el.dataset.arg.split('|'), r = rt(id); r.etapes[+i].fait = el.checked; C.save(); C.rerender(); if (r.etapes.every((e) => e.fait)) C.feter('fini'); });
   C.act('rtAjout', (el, id) => { const v = C.$('#rt-e').value.trim(); if (!v) return; rt(id).etapes.push({ t: v, fait: false }); C.save(); C.rerender(); });
   C.act('rtSupprE', (el, a) => { const [id, i] = a.split('|'); rt(id).etapes.splice(+i, 1); C.save(); C.rerender(); });
   C.act('rtSuppr', (el, id) => { if (!confirm('Supprimer cette routine ?')) return; C.state.routines = C.state.routines.filter((x) => x.id !== id); C.save(); C.go('organise/routines'); });
@@ -388,5 +389,5 @@
   C.onInput('rlTxt', (el) => { C.state.relecture = el.value; C.save(); });
   C.act('rlEcoute', () => { const t = C.$('#rl-txt').value.trim(); if (!t) { C.toast('Colle d\'abord ton texte'); return; } C.dire(t); });
   C.act('rlNav', (el, d) => { rl = Math.max(0, Math.min(RELECTURE.length - 1, rl + +d)); C.rerender(); });
-  C.act('rlFin', () => { rl = 0; C.state.reussites.push({ id: C.uid(), at: Date.now(), text: 'J\'ai fait une relecture complète avant de rendre mon travail', auto: true }); C.save(); C.toast('🌱 Relecture faite — ajouté à tes réussites'); C.go('organise'); });
+  C.act('rlFin', () => { rl = 0; C.state.reussites.push({ id: C.uid(), at: Date.now(), text: 'J\'ai fait une relecture complète avant de rendre mon travail', auto: true }); C.save(); C.go('organise'); C.feter('fini'); });
 })();

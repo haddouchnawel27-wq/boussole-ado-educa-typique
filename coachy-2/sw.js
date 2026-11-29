@@ -4,7 +4,7 @@
      version), puis le cache si on est hors-ligne ;
    - icônes et lecteur PDF partagé : cache d'abord ;
    - /api/ (mode IA) : jamais mis en cache. */
-const CACHE = 'coachy2-v1';
+const CACHE = 'coachy2-v2';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './assets/app.css',
   './assets/js/core.js', './assets/js/data.js', './assets/js/m-accueil.js', './assets/js/m-apprendre.js',

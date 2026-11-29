@@ -225,7 +225,7 @@
   C.act('missionFaite', () => {
     const j = C.jour(); j.missionFaite = true;
     C.state.reussites.push({ id: C.uid(), at: Date.now(), text: 'Mission accomplie : ' + j.mission, auto: true });
-    C.save(); C.toast('🌱 Bien joué ! Ajouté à ton carnet de réussites.'); C.render();
+    C.save(); C.render(); C.feter('fini');
   });
   C.act('missionChanger', () => { const j = C.jour(); j.mission = ''; j.missionFaite = false; C.save(); C.render(); });
 

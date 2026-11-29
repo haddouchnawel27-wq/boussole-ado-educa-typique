@@ -25,6 +25,12 @@
         <label class="lbl" for="rg-v">Vitesse de la voix</label><input id="rg-v" type="range" min="0.6" max="1.3" step="0.05" value="${r.voixVitesse}" data-input="regVoix">
         <button class="btn" data-act="regTestVoix">🔊 Tester la voix</button>
         ${C.peutLire() ? '' : '<p class="small muted">La lecture audio n\'est pas disponible sur ce navigateur.</p>'}</div>
+      <div class="card"><h2>🤝 Coachy veille sur moi</h2>
+        ${sw('vigie', 'Vérifier si j\'ai décroché', 'Quand je travaille sur l\'écran et que rien ne bouge, Coachy me demande si je suis toujours là')}
+        <label class="lbl" for="rg-vm">Au bout de combien de minutes ?</label>
+        <select id="rg-vm" data-change="regVigieMin">${[3, 4, 6, 8].map((m) => `<option value="${m}" ${(r.vigieMin || 4) === m ? 'selected' : ''}>${m} minutes</option>`).join('')}</select>
+        ${sw('pausesRespi', 'Me proposer des pauses respiration', 'Pendant les leçons et les révisions, de temps en temps')}
+        <p class="small muted">Les étoiles de félicitations se coupent avec « Couper les animations » (plus haut) : les messages restent.</p></div>
       <div class="card"><h2>🌸 Mon jardin intérieur</h2>${sw('spirituel', 'Ressources spirituelles (islam)', 'Invocations, dhikr, Noms d\'Allah. Désactivé = version universelle.')}</div>
       <div class="card"><h2>✨ Intelligence artificielle</h2>
         <p class="small">Par défaut, Coachy fonctionne <b>sans IA</b> (mode démonstration) : méthodes, décodeur de consignes, indices de méthode, cartes mémoire, lecture audio. Il ne lit pas et ne comprend pas le contenu de tes cours.</p>
@@ -47,6 +53,7 @@
   C.onInput('regVoix', (el) => { C.state.reglages.voixVitesse = +el.value; C.save(); });
   C.act('regTestVoix', () => C.dire('Bonjour, je suis Coachy. On avance une étape à la fois.'));
   C.onInput('regSwitch', (el) => { C.state.reglages[el.dataset.arg] = el.checked; C.appliquerReglages(); C.save(); });
+  C.onInput('regVigieMin', (el) => { C.state.reglages.vigieMin = +el.value; C.save(); });
   C.onInput('regIA', (el) => { C.state.reglages.ia.actif = el.checked; C.save(); });
   C.onInput('regCode', (el) => { C.state.reglages.ia.code = el.value.trim(); C.save(); });
   C.act('regTestIA', async () => {

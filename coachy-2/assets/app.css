@@ -181,6 +181,11 @@ dialog#dlg::backdrop{background:rgba(36,50,60,.35)}
   .grid.two-lg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sos-fab{bottom:calc(84px + var(--safe-b))}
 }
+/* ---------- petite fête (désactivée en mode calme) ---------- */
+.fete{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.fete span{position:absolute;bottom:-40px;animation:monte 2.2s ease-out forwards;opacity:0}
+@keyframes monte{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-75vh) scale(1.1) rotate(25deg);opacity:0}}
+.invite-respi{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
   .topbar,.tabbar,.sos-fab,.no-print,#toast{display:none!important}

@@ -47,3 +47,24 @@ test('un mauvais code d’accès est refusé', async () => {
   await handler({ method: 'POST', headers: { 'x-coachy-code': 'bon-code' }, body: { mode: 'ping' }, socket: {} }, ok);
   assert.equal(ok.code, 200);
 });
+
+test('correction : verdict séparé du texte, et pas de réponse donnée avant le corrigé', () => {
+  const { parseVerdict } = handler._internals;
+  assert.deepEqual(parseVerdict('VERDICT: PARTIEL\nTu as bien vu la remise.', false), { verdict: 'partiel', text: 'Tu as bien vu la remise.' });
+  assert.equal(parseVerdict('verdict : juste.\nBravo', false).verdict, 'juste');
+  assert.equal(parseVerdict('Pas de verdict', false).verdict, 'inconnu');
+  assert.equal(parseVerdict('1. On calcule…', true).verdict, 'corrige');
+  const essai = userPrompt(normalize({ mode: 'corriger', question: 'Combien coûte un pull à 40 € avec -25 % ?', reponse: '30', essai: 1 }));
+  assert.match(essai, /SANS donner la réponse/);
+  assert.match(essai, /VERDICT: JUSTE/);
+  const corrige = userPrompt(normalize({ mode: 'corriger', question: 'Q', reponse: '', montrer: true }));
+  assert.match(corrige, /CORRIGÉ/);
+  assert.match(systemPrompt(normalize({ mode: 'corriger' })), /SAUF si la tâche demande explicitement le corrigé/);
+});
+
+test('correction : une réponse vide est refusée sauf pour voir le corrigé', async () => {
+  process.env.OPENAI_API_KEY = 'test'; process.env.COACHY_ACCESS_CODE = 'bon-code';
+  const res = fakeRes();
+  await handler({ method: 'POST', headers: { 'x-coachy-code': 'bon-code' }, body: { mode: 'corriger', question: 'Q', reponse: '  ' }, socket: { remoteAddress: 'x1' } }, res);
+  assert.equal(res.code, 400);
+});
