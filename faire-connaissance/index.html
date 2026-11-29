@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>On fait connaissance · Educa-Typique</title>
+<meta name="description" content="Quelques questions pour faire connaissance avant de commencer l'accompagnement. Tout reste sur ton téléphone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1F7A8C">
+<style>
+:root{--sarcelle:#1F7A8C;--sarcelle-clair:#E2F0F2;--lavande:#B8A9DB;--lavande-clair:#EFEBF8;--menthe:#37B87C;--menthe-clair:#E3F5EC;
+  --magenta:#C2408A;--creme:#F7F2EC;--charbon:#2E2A5C;--doux:#6F6780;--trait:#E3DCD3;--blanc:#fff}
+*{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--creme);color:var(--charbon);font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.55;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+main{max-width:620px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.marque{font-size:.78rem;font-weight:700;letter-spacing:.06em;color:var(--sarcelle);text-transform:uppercase}
+.barre{height:8px;background:#E9E2D8;border-radius:99px;overflow:hidden;margin:6px 0 18px}
+.barre i{display:block;height:100%;background:linear-gradient(90deg,var(--sarcelle),var(--menthe));transition:width .3s}
+.partie{display:inline-block;font-size:.78rem;font-weight:700;color:var(--sarcelle);background:var(--sarcelle-clair);border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.carte{background:var(--blanc);border:1px solid var(--trait);border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(46,42,92,.06)}
+h1{font-size:1.55rem;line-height:1.25;margin:.2em 0 .4em}
+h2{font-size:1.25rem;line-height:1.3;margin:.1em 0 .5em}
+p{margin:.3em 0 .8em}
+.muted{color:var(--doux)}.small{font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{min-height:46px;padding:9px 15px;border-radius:999px;border:1.5px solid var(--trait);background:var(--blanc);cursor:pointer;text-align:left}
+.chip[aria-pressed="true"]{background:var(--sarcelle-clair);border-color:var(--sarcelle);font-weight:700}
+.echelle{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.echelle button{min-height:74px;border-radius:16px;border:1.5px solid var(--trait);background:var(--blanc);cursor:pointer;font-size:.74rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px}
+.echelle button span{font-size:1.6rem}
+.echelle button[aria-pressed="true"]{background:var(--sarcelle-clair);border-color:var(--sarcelle);font-weight:700}
+input[type=text],textarea{width:100%;min-height:50px;padding:12px;border:1.5px solid #D8D0C4;border-radius:14px;background:#fff;font-size:1rem}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid var(--lavande);outline-offset:2px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{min-height:50px;padding:11px 20px;border-radius:14px;border:1.5px solid var(--trait);background:var(--blanc);cursor:pointer;font-weight:700}
+.btn.go{background:var(--sarcelle);border-color:var(--sarcelle);color:#fff}
+.btn.menthe{background:var(--menthe);border-color:var(--menthe);color:#fff}
+.btn.lien{border-color:transparent;background:transparent;text-decoration:underline;color:var(--sarcelle);font-weight:600}
+.btn:disabled{opacity:.4}
+.note{background:var(--lavande-clair);border-radius:14px;padding:12px 14px;font-size:.9rem;margin-top:14px}
+.ok{background:var(--menthe-clair)}
+.fiche h3{font-size:1rem;margin:14px 0 4px;color:var(--sarcelle)}
+.fiche p{margin:0 0 4px}
+.case{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--trait);cursor:pointer}
+.case input{width:24px;height:24px;accent-color:var(--sarcelle);flex:none}
+.pied{margin-top:20px;text-align:center;font-size:.78rem;color:var(--doux)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--charbon);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1}
+@media print{body{background:#fff}.nav,.no-print,#toast,.barre,.top .btn{display:none!important}.carte{box-shadow:none;border:0;padding:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<div id="toast" role="status"></div>
+<script>
+/* « On fait connaissance » — Educa-Typique · 16-18 ans
+   Une question par écran, rien d'obligatoire, tout reste sur l'appareil
+   (localStorage). Le jeune choisit ce qu'il partage à la fin.
+   Le prénom n'est pas écrit dans le code : c'est lui qui le tape. */
+(function () {
+  'use strict';
+  var KEY = 'educatypique_faire_connaissance_17';
+  var Q = [
+    { p: 'Toi', id: 'prenom', t: 'texte', q: 'Comment tu veux qu\'on t\'appelle ?', aide: 'Ton prénom, un surnom… comme tu préfères.' },
+    { p: 'Toi', id: 'mots', t: 'choix', q: 'Trois mots qui te ressemblent ?', aide: 'Choisis-en jusqu\'à 3, ou écris les tiens.', max: 3,
+      o: ['Calme', 'Drôle', 'Discret', 'Curieux', 'Têtu', 'Sensible', 'Loyal', 'Créatif', 'Sportif', 'Réfléchi', 'Spontané', 'Débrouillard', 'Indépendant', 'Sociable'] },
+    { p: 'Toi', id: 'aime', t: 'choix', q: 'Ce que tu aimes faire quand tu as du temps libre ?',
+      o: ['Sport', 'Jeux vidéo', 'Musique', 'Sortir avec les potes', 'Mécanique / bricolage', 'Cuisine', 'Réseaux / vidéos', 'Dessin / création', 'Lire', 'Dormir 😴', 'Être dehors', 'Coder / informatique'] },
+    { p: 'Toi', id: 'fort', t: 'texte', q: 'Un truc dans lequel tu es bon (même si personne ne le remarque) ?', aide: 'Ça peut être n\'importe quoi : réparer, écouter les autres, un jeu, un sport, faire rire…' },
+    { p: 'Ton quotidien', id: 'situation', t: 'unique', q: 'En ce moment, tu es plutôt…',
+      o: ['Au lycée (général / techno)', 'Au lycée pro', 'En CAP', 'En apprentissage', 'En pause / sans formation', 'En recherche de formation ou de job', 'Autre'] },
+    { p: 'Ton quotidien', id: 'ecole', t: 'echelle', q: 'Les cours (ou la formation) pour toi en ce moment, c\'est…',
+      o: [['😫', 'Très dur'], ['😕', 'Dur'], ['😐', 'Bof'], ['🙂', 'Ça va'], ['😎', 'Bien']] },
+    { p: 'Ton quotidien', id: 'energie', t: 'unique', q: 'Ton meilleur moment de la journée pour être efficace ?',
+      o: ['Le matin', 'L\'après-midi', 'Le soir', 'La nuit 🦉', 'Ça dépend des jours', 'Aucun, honnêtement'] },
+    { p: 'Ton quotidien', id: 'sommeil', t: 'echelle', q: 'Ton sommeil en ce moment ?',
+      o: [['🧟', 'Galère'], ['🥱', 'Pas top'], ['😐', 'Moyen'], ['🙂', 'Correct'], ['😴', 'Bien']] },
+    { p: 'Ce qui aide, ce qui coince', id: 'tete', t: 'choix', q: 'Ce qui te prend le plus la tête en ce moment ?', aide: 'Plusieurs réponses possibles. Ou aucune.',
+      o: ['Les cours', 'M\'organiser', 'La motivation', 'Le stress', 'La fatigue', 'La famille', 'Les relations / les potes', 'L\'avenir', 'Les écrans', 'L\'argent', 'Rien de spécial'] },
+    { p: 'Ce qui aide, ce qui coince', id: 'quand', t: 'choix', q: 'Quand ça ne va pas, tu fais plutôt quoi ?',
+      o: ['Je m\'isole', 'J\'en parle à quelqu\'un', 'Musique / casque', 'Je bouge, je sors', 'Jeux / écrans', 'Je dors', 'Je m\'énerve', 'Je fais comme si de rien n\'était', 'Je ne sais pas'] },
+    { p: 'Ce qui aide, ce qui coince', id: 'aide', t: 'texte', q: 'Ce qui t\'aide vraiment quand c\'est compliqué ?', aide: 'Une personne, un lieu, une habitude, une phrase…' },
+    { p: 'Ce qui aide, ce qui coince', id: 'pasça', t: 'texte', q: 'Ce que tu n\'aimes pas qu\'un adulte fasse ou te dise ?', aide: 'Ça m\'aide à ne pas faire ces erreurs-là avec toi 😉' },
+    { p: 'La suite', id: 'projet', t: 'texte', q: 'Dans un an, tu aimerais en être où ?', aide: 'Un projet, un métier, un truc à réussir, ou juste « aller mieux ». Tout compte.' },
+    { p: 'La suite', id: 'attentes', t: 'choix', q: 'Qu\'est-ce que tu attends de nos rendez-vous ?',
+      o: ['Être écouté', 'Avoir un plan concret', 'M\'organiser', 'Préparer un examen', 'Mon orientation / mon avenir', 'Gérer le stress', 'Reprendre confiance', 'Je ne sais pas encore', 'Rien, on m\'a dit de venir 🤷'] },
+    { p: 'La suite', id: 'style', t: 'choix', q: 'Comment tu préfères qu\'on échange ?',
+      o: ['Discuter tranquille', 'Des choses concrètes et courtes', 'Avec des supports / des schémas', 'Par écrit', 'En bougeant / en marchant', 'Avec de l\'humour', 'Aller droit au but'] },
+    { p: 'La suite', id: 'libre', t: 'texte', q: 'Un truc que tu veux que je sache ?', aide: 'Facultatif. Tu peux aussi le garder pour notre rendez-vous.' },
+  ];
+  var PARTIES = ['Toi', 'Ton quotidien', 'Ce qui aide, ce qui coince', 'La suite'];
+
+  var S = { i: -1, r: {}, partage: null };
+  try { var sv = JSON.parse(localStorage.getItem(KEY)); if (sv && sv.r) S = sv; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(s) { return document.querySelector(s); }
+  function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+  function prenom() { return (S.r.prenom || '').trim(); }
+  function valeur(q) {
+    var v = S.r[q.id];
+    if (q.t === 'choix') { var l = (v || []).slice(); if (S.r[q.id + '_autre']) l.push(S.r[q.id + '_autre']); return l.join(', '); }
+    if (q.t === 'echelle') return v == null ? '' : q.o[v][0] + ' ' + q.o[v][1];
+    return v || '';
+  }
+
+  function ecranAccueil() {
+    return '<div class="top"><span class="marque">Educa-Typique</span></div>' +
+      '<div class="carte"><div style="font-size:2.4rem">👋</div><h1>On fait connaissance ?</h1>' +
+      '<p>Avant qu\'on commence à travailler ensemble, j\'aimerais savoir qui tu es : ce que tu aimes, ce qui t\'aide, ce qui te prend la tête.</p>' +
+      '<p><b>16 petites questions, environ 5 minutes.</b> Rien n\'est obligatoire : tu peux passer une question quand tu veux.</p>' +
+      '<div class="note">🔒 Tes réponses restent <b>sur ton téléphone</b>. Rien n\'est envoyé. À la fin, <b>c\'est toi qui choisis</b> ce que tu me partages.</div>' +
+      '<div class="nav"><span></span><button class="btn go" data-a="start">' + (Object.keys(S.r).length ? 'Reprendre →' : 'C\'est parti →') + '</button></div></div>' +
+      '<p class="pied">Ce n\'est pas un test et il n\'y a pas de bonne réponse.<br>Educa-Typique · Création originale Nawel</p>';
+  }
+
+  function ecranQuestion() {
+    var q = Q[S.i], v = S.r[q.id], h = '';
+    var pct = Math.round((S.i / Q.length) * 100);
+    h += '<div class="top"><span class="marque">On fait connaissance</span><span class="small muted">' + (S.i + 1) + ' / ' + Q.length + '</span></div>';
+    h += '<div class="barre"><i style="width:' + pct + '%"></i></div>';
+    h += '<div class="carte"><span class="partie">' + esc(q.p) + '</span><h2>' + esc(q.q).replace(/\{P\}/g, esc(prenom())) + '</h2>';
+    if (q.aide) h += '<p class="muted small">' + esc(q.aide) + '</p>';
+    if (q.t === 'texte') {
+      h += q.id === 'prenom' ? '<input type="text" id="champ" maxlength="40" autocomplete="given-name" value="' + esc(v || '') + '">' : '<textarea id="champ">' + esc(v || '') + '</textarea>';
+    } else if (q.t === 'echelle') {
+      h += '<div class="echelle">' + q.o.map(function (o, k) { return '<button data-a="pick" data-k="' + k + '" aria-pressed="' + (v === k) + '"><span>' + o[0] + '</span>' + esc(o[1]) + '</button>'; }).join('') + '</div>';
+    } else {
+      var sel = q.t === 'unique' ? (v == null ? [] : [v]) : (v || []);
+      h += '<div class="chips">' + q.o.map(function (o) { return '<button class="chip" data-a="pick" data-o="' + esc(o) + '" aria-pressed="' + (sel.indexOf(o) >= 0) + '">' + esc(o) + '</button>'; }).join('') + '</div>';
+      if (q.t === 'choix') h += '<input type="text" id="autre" placeholder="Autre chose ? Écris-le ici" value="' + esc(S.r[q.id + '_autre'] || '') + '">';
+    }
+    var debutPartie = S.i > 0 && Q[S.i - 1].p !== q.p;
+    if (debutPartie) h += '<div class="note ok small">' + encouragement() + '</div>';
+    h += '<div class="nav"><button class="btn" data-a="prev">←</button>' +
+      '<span><button class="btn lien" data-a="skip">Passer</button> <button class="btn go" data-a="next">' + (S.i === Q.length - 1 ? 'Terminer ✓' : 'Suivant →') + '</button></span></div></div>';
+    return h;
+  }
+  function encouragement() {
+    var p = prenom(), n = PARTIES.indexOf(Q[S.i].p);
+    var m = ['', 'Merci' + (p ? ' ' + esc(p) : '') + ' 🙌 Maintenant, ton quotidien.', 'Tu gères' + (p ? ' ' + esc(p) : '') + ' 👌 On parle de ce qui aide et de ce qui coince.', 'Dernière ligne droite' + (p ? ', ' + esc(p) : '') + ' 🚀 On parle de la suite.'];
+    return m[n] || '';
+  }
+
+  function capter() {
+    var q = Q[S.i]; if (!q) return;
+    var c = $('#champ'); if (c) S.r[q.id] = c.value.trim();
+    var a = $('#autre'); if (a) S.r[q.id + '_autre'] = a.value.trim();
+    save();
+  }
+
+  function ecranFin() {
+    if (!S.partage) S.partage = Q.filter(function (q) { return valeur(q); }).map(function (q) { return q.id; });
+    var p = prenom();
+    var h = '<div class="top"><span class="marque">Educa-Typique</span></div>';
+    h += '<div class="carte"><div style="font-size:2.2rem">🎉</div><h1>Merci' + (p ? ' ' + esc(p) : '') + ' !</h1>' +
+      '<p>Ça va vraiment m\'aider à préparer nos rendez-vous pour qu\'ils te servent à quelque chose.</p>' +
+      '<p><b>Choisis ce que tu veux me partager</b> (décoche ce que tu préfères garder pour toi) :</p>';
+    h += Q.filter(function (q) { return valeur(q); }).map(function (q) {
+      return '<label class="case"><input type="checkbox" data-a="part" data-id="' + q.id + '"' + (S.partage.indexOf(q.id) >= 0 ? ' checked' : '') + '><span class="small">' + esc(q.q) + '</span></label>';
+    }).join('');
+    h += '<h2 style="margin-top:18px">Ce que je vais recevoir</h2><div class="fiche" id="fiche">' + fiche() + '</div>';
+    h += '<div class="nav no-print"><button class="btn menthe" data-a="copier">📋 Copier pour l\'envoyer</button><button class="btn" data-a="print">🖨️ PDF</button><button class="btn" data-a="dl">⬇️ Fichier</button></div>' +
+      '<p class="small muted no-print">Astuce : « Copier », puis colle dans WhatsApp ou par SMS.</p>' +
+      '<div class="nav no-print"><button class="btn lien" data-a="modif">← Modifier mes réponses</button><button class="btn lien" data-a="reset">Tout effacer</button></div></div>';
+    return h;
+  }
+  function fiche() {
+    var l = Q.filter(function (q) { return S.partage.indexOf(q.id) >= 0 && valeur(q); });
+    if (!l.length) return '<p class="muted small">Rien de coché pour l\'instant.</p>';
+    var h = '', part = '';
+    l.forEach(function (q) {
+      if (q.p !== part) { part = q.p; h += '<h3>' + esc(part) + '</h3>'; }
+      h += '<p><b>' + esc(q.q) + '</b><br>' + esc(valeur(q)) + '</p>';
+    });
+    return h;
+  }
+  function texteFiche() {
+    var l = Q.filter(function (q) { return S.partage.indexOf(q.id) >= 0 && valeur(q); });
+    var t = '👋 ON FAIT CONNAISSANCE' + (prenom() ? ' — ' + prenom() : '') + '\n\n', part = '';
+    l.forEach(function (q) { if (q.p !== part) { part = q.p; t += '— ' + part.toUpperCase() + ' —\n'; } t += '• ' + q.q + '\n  ' + valeur(q) + '\n'; });
+    return t + '\n(Educa-Typique)';
+  }
+
+  function render() {
+    var app = $('#app');
+    app.innerHTML = S.i < 0 ? ecranAccueil() : S.i >= Q.length ? ecranFin() : ecranQuestion();
+    window.scrollTo(0, 0);
+    var c = $('#champ'); if (c && window.matchMedia('(min-width:700px)').matches) c.focus();
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-a]'); if (!el) return;
+    var a = el.getAttribute('data-a'), q = Q[S.i];
+    if (a === 'start') { S.i = 0; save(); render(); }
+    else if (a === 'next' || a === 'skip') {
+      if (a === 'next') capter(); else { var c0 = $('#champ'); if (c0 && !c0.value.trim()) delete S.r[q.id]; }
+      S.i++; save(); render();
+    }
+    else if (a === 'prev') { capter(); S.i = Math.max(-1, S.i - 1); save(); render(); }
+    else if (a === 'pick') {
+      if (q.t === 'echelle') { S.r[q.id] = +el.getAttribute('data-k'); }
+      else if (q.t === 'unique') { S.r[q.id] = el.getAttribute('data-o'); }
+      else {
+        var o = el.getAttribute('data-o'), l = S.r[q.id] || [];
+        if (l.indexOf(o) >= 0) l = l.filter(function (x) { return x !== o; });
+        else { if (q.max && l.length >= q.max) { toast('Maximum ' + q.max + ' : enlève-en un d\'abord'); return; } l.push(o); }
+        S.r[q.id] = l;
+      }
+      capter(); save();
+      if (q.t === 'echelle' || q.t === 'unique') { setTimeout(function () { S.i++; save(); render(); }, 250); }
+      document.querySelectorAll('[data-a="pick"]').forEach(function (b) {
+        var on = q.t === 'echelle' ? +b.getAttribute('data-k') === S.r[q.id] : q.t === 'unique' ? b.getAttribute('data-o') === S.r[q.id] : (S.r[q.id] || []).indexOf(b.getAttribute('data-o')) >= 0;
+        b.setAttribute('aria-pressed', on);
+      });
+    }
+    else if (a === 'part') {
+      var id = el.getAttribute('data-id');
+      S.partage = el.checked ? S.partage.concat(id) : S.partage.filter(function (x) { return x !== id; });
+      save(); $('#fiche').innerHTML = fiche();
+    }
+    else if (a === 'copier') {
+      var t = texteFiche();
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('📋 Copié ! Colle-le dans WhatsApp ou par SMS.'); }, function () { prompt('Copie ce texte :', t); });
+      else prompt('Copie ce texte :', t);
+    }
+    else if (a === 'print') window.print();
+    else if (a === 'dl') {
+      var b = new Blob([texteFiche()], { type: 'text/plain;charset=utf-8' }), u = URL.createObjectURL(b), lk = document.createElement('a');
+      lk.href = u; lk.download = 'on-fait-connaissance.txt'; document.body.appendChild(lk); lk.click(); lk.parentNode.removeChild(lk);
+      setTimeout(function () { URL.revokeObjectURL(u); }, 1500);
+    }
+    else if (a === 'modif') { S.i = 0; save(); render(); }
+    else if (a === 'reset') { if (confirm('Effacer toutes tes réponses de ce téléphone ?')) { S = { i: -1, r: {}, partage: null }; save(); render(); } }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'champ' && e.target.tagName === 'INPUT') { e.preventDefault(); var b = document.querySelector('[data-a="next"]'); if (b) b.click(); } });
+  render();
+})();
+</script>
+</body>
+</html>
