@@ -1,0 +1,185 @@
+/* ============================================================
+   MODÈLE DE LEÇON — Parcours Clarté TND (Méthode Neuro-Éduca)
+   Feuille de style partagée par TOUTES les leçons de la formation.
+   Pour créer une leçon : copier _modele.html, remplir les blocs,
+   garder ce fichier CSS tel quel.
+   ============================================================ */
+
+:root{
+  /* Couleurs du modèle leçon */
+  --l-petrole:#215b6e;        /* titres serif */
+  --l-petrole-soft:#2f7488;   /* sous-titres */
+  --l-rose:#f45fab;           /* accent magenta (Leçon, étoiles) */
+  --l-rose-vif:#f72585;
+  --l-texte:#2d4a52;
+  --l-muted:#5b7177;
+
+  /* Cadre & fonds */
+  --l-page:#ffffff;
+  --l-frame:#f3f5ee;          /* fond du grand cadre arrondi */
+  --l-frame-bord:#e4e8da;
+
+  /* 4 couleurs de cartes (récurrentes) */
+  --c-mint-bg:#e9f6ee;   --c-mint-bd:#bfe6cd;
+  --c-pink-bg:#fdeaf4;   --c-pink-bd:#f7c2dd;
+  --c-yel-bg:#fdf8da;    --c-yel-bd:#f3e59a;
+  --c-blue-bg:#e8eff1;   --c-blue-bd:#c3d6db;
+
+  --l-serif:'Playfair Display', Georgia, serif;
+  --l-sans:'Nunito', system-ui, -apple-system, sans-serif;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(1000px 600px at 10% -5%, #fef0f6 0%, transparent 55%),
+    radial-gradient(1000px 600px at 95% 0%, #eafaf1 0%, transparent 55%),
+    var(--l-page);
+  font-family:var(--l-sans);
+  color:var(--l-texte);
+  line-height:1.5;
+}
+
+/* Barre de progression / navigation inter-leçon */
+.lecon-topbar{
+  position:sticky;top:0;z-index:40;background:rgba(255,255,255,.88);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--l-frame-bord);
+  display:flex;align-items:center;gap:1rem;justify-content:space-between;
+  padding:.5rem clamp(.8rem,3vw,1.5rem);font-weight:700}
+.lecon-topbar a{color:var(--l-petrole);text-decoration:none;font-size:.9rem}
+.lecon-topbar .fil{color:var(--l-muted);font-size:.85rem}
+.lecon-topbar .fil b{color:var(--l-rose)}
+
+.lecon-wrap{max-width:1000px;margin:0 auto;padding:clamp(1rem,3vw,2rem) clamp(.8rem,3vw,1.5rem) 3rem}
+
+/* ---- LE CADRE DE SLIDE (chaque section = un "slide" arrondi) ---- */
+.slide{
+  position:relative;
+  background:var(--l-frame);
+  border:1px solid var(--l-frame-bord);
+  border-radius:34px;
+  padding:clamp(1.5rem,4vw,2.6rem) clamp(1.3rem,4vw,2.6rem) clamp(2.6rem,5vw,3rem);
+  margin:0 0 1.4rem;
+  box-shadow:0 10px 34px rgba(33,91,110,.07);
+  overflow:hidden;
+}
+.slide.plain{background:#fff}
+
+/* étiquette Module • Leçon en haut à gauche */
+.slide-tag{
+  display:inline-flex;align-items:center;gap:.45em;
+  background:#d2f3de;color:var(--l-petrole);
+  font-weight:800;font-size:.9rem;padding:.4em 1em;border-radius:999px}
+.slide-tag .lec{color:var(--l-rose)}
+.slide-tag::before{content:"★";color:#ffd34d;font-size:.9em;margin-left:-.2em}
+
+/* numéro de page en haut à droite */
+.slide-num{
+  position:absolute;top:1.1rem;right:1.3rem;
+  width:34px;height:34px;border-radius:50%;background:#e7f3ea;color:var(--l-petrole-soft);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem}
+
+/* bas de page méthode */
+.slide-foot{
+  position:absolute;left:0;right:0;bottom:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.5rem 1.4rem;background:rgba(255,255,255,.55);
+  font-weight:800;color:var(--l-petrole-soft);font-size:.82rem}
+.slide-foot::before{content:"●";color:var(--l-rose);margin-right:.4em}
+.slide-foot .star{color:#ffd34d}
+
+/* titres */
+.s-eyebrow{color:var(--l-rose);font-weight:800;font-family:var(--l-sans);letter-spacing:.02em;margin:.2rem 0 .3rem}
+.s-title{font-family:var(--l-serif);font-weight:800;color:var(--l-petrole);line-height:1.06;
+  font-size:clamp(1.7rem,4.4vw,2.7rem);margin:.2rem 0 .2rem}
+.s-title.center{text-align:center}
+.s-sub{color:var(--l-petrole-soft);font-size:clamp(1rem,2.2vw,1.2rem);margin:.1rem 0 0}
+.s-sub.center{text-align:center}
+
+/* trait + étoile sous un titre */
+.s-rule{display:flex;align-items:center;gap:.5rem;margin:.9rem 0 1.4rem}
+.s-rule::before,.s-rule::after{content:"";height:3px;border-radius:2px;background:linear-gradient(90deg,var(--c-mint-bd),transparent);flex:1}
+.s-rule::after{background:linear-gradient(90deg,transparent,var(--c-mint-bd))}
+.s-rule i{color:var(--l-rose);font-style:normal;font-size:1.1rem}
+.s-rule.left{justify-content:flex-start}
+.s-rule.left::after{display:none}
+.s-rule.left::before{flex:0 0 min(46%,460px)}
+
+/* phrase d'insistance (encadré doux centré) */
+.s-key{background:#fff;border:1px solid var(--l-frame-bord);border-radius:20px;
+  padding:1.1rem 1.4rem;text-align:center;font-weight:800;color:var(--l-petrole);
+  font-size:clamp(1.05rem,2.4vw,1.25rem);margin:1.4rem auto 0;max-width:62ch}
+.s-key.soft{background:#eef2ec}
+
+/* mascotte Neuroo */
+.neuroo{position:absolute;pointer-events:none}
+.neuroo.tr{top:.8rem;right:1rem;width:clamp(90px,14vw,150px)}
+.neuroo.side{right:1.4rem;bottom:2.4rem;width:clamp(90px,13vw,150px)}
+.s-title-img{width:clamp(120px,20vw,230px);float:right;margin:-.5rem -.5rem .5rem 1rem}
+
+/* ====== Composant : liste numérotée "Dans cette leçon" ====== */
+.obj-list{display:grid;gap:.9rem;max-width:62ch}
+.obj-item{display:flex;align-items:center;gap:1rem;background:#eef1ec;border-radius:16px;padding:.9rem 1.1rem}
+.obj-item .n{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--c-mint-bd);
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--l-petrole-soft)}
+.obj-item:nth-child(1) .n{border-color:var(--c-mint-bd);color:#4fae7a}
+.obj-item:nth-child(2) .n{border-color:var(--c-pink-bd);color:var(--l-rose)}
+.obj-item:nth-child(3) .n{border-color:var(--c-blue-bd);color:var(--l-petrole-soft)}
+.obj-item:nth-child(4) .n{border-color:var(--c-yel-bd);color:#c9a21a}
+.obj-item b{font-weight:800;color:var(--l-petrole);font-size:1.05rem}
+
+/* ====== Composant : rangée de 4 cartes couleur ====== */
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:860px;margin-inline:auto}
+.c-card{position:relative;border-radius:20px;padding:1.2rem 1rem;text-align:center;border:2px solid}
+.c-card h4{margin:.1rem 0 .4rem;font-weight:800;color:var(--l-petrole);font-size:1.1rem;font-family:var(--l-sans)}
+.c-card p{margin:0;color:var(--l-muted);font-size:.95rem}
+.c-card .tagnum{position:absolute;top:-14px;left:16px;width:30px;height:30px;border-radius:50%;
+  color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.c-mint{background:var(--c-mint-bg);border-color:var(--c-mint-bd)} .c-mint .tagnum{background:#6fc593}
+.c-pink{background:var(--c-pink-bg);border-color:var(--c-pink-bd)} .c-pink .tagnum{background:var(--l-rose)}
+.c-yel{background:var(--c-yel-bg);border-color:var(--c-yel-bd)}    .c-yel .tagnum{background:#eaca3f}
+.c-blue{background:var(--c-blue-bg);border-color:var(--c-blue-bd)} .c-blue .tagnum{background:#8fb2bd}
+
+/* ====== Composant : comparatif 2 colonnes ====== */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+.cmp{background:#fff;border-radius:20px;padding:1.2rem 1.3rem;box-shadow:0 6px 18px rgba(33,91,110,.06)}
+.cmp h4{margin:.1rem 0 .9rem;text-align:center;font-weight:800;font-size:1.25rem;border-radius:14px;padding:.3em}
+.cmp.vois h4{color:var(--l-rose);background:var(--c-pink-bg)}
+.cmp.bonnes h4{color:#4fae7a;background:var(--c-mint-bg)}
+.cmp ul{list-style:none;margin:0;padding:0}
+.cmp li{display:flex;align-items:center;gap:.7rem;padding:.75rem .2rem;border-top:1px solid #eef1ec;font-weight:700;color:var(--l-petrole)}
+.cmp li:first-child{border-top:0}
+.cmp .mark{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}
+.cmp.vois .mark{border:2px solid var(--c-pink-bd);color:var(--l-rose)}
+.cmp.bonnes .mark{border:2px solid var(--c-mint-bd);color:#4fae7a}
+
+/* ====== Composant : À retenir (barres numérotées) ====== */
+.retenir{display:grid;gap:1rem;max-width:66ch}
+.ret{border-radius:16px;padding:1rem 1.2rem;border:2px solid;font-weight:700;color:var(--l-petrole)}
+.ret b{color:var(--l-rose);margin-right:.4em}
+.ret.m{background:var(--c-mint-bg);border-color:var(--c-mint-bd)}
+.ret.p{background:var(--c-pink-bg);border-color:var(--c-pink-bd)}
+.ret.y{background:var(--c-yel-bg);border-color:var(--c-yel-bd)}
+.ret.next{background:#eef2ec;border-color:var(--l-frame-bord);color:var(--l-petrole-soft);font-weight:800}
+
+/* ====== Composant : question d'ancrage ====== */
+.ancrage{background:#eef2ec;border:1px solid var(--l-frame-bord);border-radius:20px;
+  padding:1.6rem;text-align:center;font-weight:800;color:var(--l-petrole);font-size:clamp(1.05rem,2.4vw,1.3rem);max-width:70ch;margin:0 auto}
+.ancrage-row{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:1.3rem}
+.pill-note{background:var(--c-yel-bg);border:1px solid var(--c-yel-bd);border-radius:14px;padding:.8rem 1.1rem;color:var(--l-muted);font-weight:700;max-width:34ch}
+.pill-next{background:#cdeedd;border:1px solid var(--c-mint-bd);border-radius:14px;padding:.9rem 1.4rem;color:var(--l-petrole);font-weight:800;text-decoration:none}
+.pill-next:hover{filter:brightness(.97)}
+
+/* responsive */
+@media(max-width:820px){
+  .cards4{grid-template-columns:1fr 1fr}
+  .compare{grid-template-columns:1fr}
+  .s-title-img{float:none;display:block;margin:0 auto .6rem}
+  .neuroo.tr{position:static;display:block;margin:0 auto 1rem;width:120px}
+}
+@media(max-width:520px){
+  .cards4,.cards3{grid-template-columns:1fr}
+}
