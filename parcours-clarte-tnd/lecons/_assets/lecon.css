@@ -133,6 +133,10 @@ body{
 /* ====== Composant : rangée de 4 cartes couleur ====== */
 .cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
 .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:860px;margin-inline:auto}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:820px}
+.cardsauto{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1rem}
+.c-card.lbl{text-align:left}
+.c-card.lbl .lead{font-weight:800;color:var(--l-petrole);display:block;margin-bottom:.3rem}
 .c-card{position:relative;border-radius:20px;padding:1.2rem 1rem;text-align:center;border:2px solid}
 .c-card h4{margin:.1rem 0 .4rem;font-weight:800;color:var(--l-petrole);font-size:1.1rem;font-family:var(--l-sans)}
 .c-card p{margin:0;color:var(--l-muted);font-size:.95rem}
@@ -173,6 +177,24 @@ body{
 .pill-next{background:#cdeedd;border:1px solid var(--c-mint-bd);border-radius:14px;padding:.9rem 1.4rem;color:var(--l-petrole);font-weight:800;text-decoration:none}
 .pill-next:hover{filter:brightness(.97)}
 
+/* ====== Composant : encadré définition ====== */
+.defbox{background:#fff;border:2px solid var(--c-mint-bd);border-radius:20px;padding:1.3rem 1.5rem;max-width:66ch}
+.defbox p{margin:.1rem 0 .6rem;font-size:1.1rem}
+.defbox .no{display:flex;gap:.55em;align-items:center;color:var(--l-rose);font-weight:800;margin:.25rem 0}
+.defbox .no::before{content:"✕";display:inline-flex;width:24px;height:24px;border-radius:50%;border:2px solid var(--c-pink-bd);align-items:center;justify-content:center;font-size:.8rem}
+
+/* ====== Composant : chips (étiquettes de domaines) ====== */
+.chips{display:flex;flex-wrap:wrap;gap:.6rem;max-width:72ch}
+.chip{display:inline-flex;align-items:center;gap:.45em;background:#fff;border:1px solid var(--l-frame-bord);border-radius:999px;padding:.55em 1.1em;font-weight:700;color:var(--l-petrole)}
+.chip::before{content:"◆";color:var(--l-rose);font-size:.7em}
+
+/* ====== Composant : liste à puces marquées (✓ / ✕) ====== */
+.marklist{list-style:none;margin:.2rem 0 0;padding:0;max-width:64ch;display:grid;gap:.55rem}
+.marklist li{display:flex;align-items:center;gap:.7rem;background:#fff;border:1px solid var(--l-frame-bord);border-radius:14px;padding:.7rem 1rem;font-weight:700;color:var(--l-petrole)}
+.marklist li::before{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+.marklist.x li::before{content:"✕";border:2px solid var(--c-pink-bd);color:var(--l-rose)}
+.marklist.v li::before{content:"✓";border:2px solid var(--c-mint-bd);color:#4fae7a}
+
 /* responsive */
 @media(max-width:820px){
   .cards4{grid-template-columns:1fr 1fr}
@@ -180,6 +202,7 @@ body{
   .s-title-img{float:none;display:block;margin:0 auto .6rem}
   .neuroo.tr{position:static;display:block;margin:0 auto 1rem;width:120px}
 }
+@media(max-width:820px){ .cards2{grid-template-columns:1fr} }
 @media(max-width:520px){
   .cards4,.cards3{grid-template-columns:1fr}
 }
