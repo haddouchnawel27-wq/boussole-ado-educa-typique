@@ -53,6 +53,20 @@
   .module-carte .ic{font-size:2.4rem} .module-carte h3{margin:.3em 0 .2em;color:var(--violet-titre)} .module-carte p{font-size:.88rem;color:var(--muted);margin:0}
   .jouer{display:inline-block;margin-top:.8rem;background:var(--rose-soutenu);color:#fff;font-family:var(--font-titre);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:.35em 1em;border-radius:999px}
   .module-carte.isl{background:linear-gradient(135deg,#fff,var(--sable-clair))} .module-carte.isl h3{color:var(--sable-fonce)} .module-carte.isl .jouer{background:#d9c08a;color:var(--sable-fonce)}
+  body.jannat .module-carte.isl{box-shadow:0 0 0 3px #e6d7ad, var(--shadow-sm)} body.jannat .module-carte.isl .jouer{background:var(--sable-fonce);color:#fff}
+
+  /* mode switch Jannat Al Qalb */
+  .mode-switch{display:flex;gap:.4rem;align-items:center;justify-content:center;margin:1.4rem auto 0;flex-wrap:wrap}
+  .ms-label{font-family:var(--font-titre);font-weight:700;color:var(--muted)}
+  .ms-btn{background:#fff;border:2px solid var(--border);border-radius:999px;padding:.5em 1.1em;font-family:var(--font-titre);font-weight:700;color:var(--texte);cursor:pointer}
+  .ms-btn.is-on{background:var(--lavande);border-color:var(--lavande);color:var(--violet-fonce)}
+  #ms-jannat.is-on{background:var(--sable-clair);border-color:#d9c08a;color:var(--sable-fonce)}
+  .jannat-only{display:none}
+  body.jannat .jannat-only{display:block}
+  .intro-jannat{max-width:48ch;margin:1rem auto 0;text-align:center;color:var(--sable-fonce);font-style:italic;font-weight:600}
+  .dlg.jq{background:linear-gradient(135deg,#fff,var(--sable-clair));border:1px solid #e6d7ad}
+  .dlg.jq .ico{width:52px;height:52px;border-radius:50%;background:#fff;border:2px solid #d9c08a;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0}
+  .dlg.jq b{color:var(--sable-fonce);font-family:var(--font-titre)}
 
   /* en-tête d'un module */
   .mod-top{display:flex;align-items:center;gap:1rem;margin:1rem 0 1.2rem}
@@ -138,6 +152,13 @@
     </div>
     <div class="formule">« Coucou ! 🌸 Aujourd'hui, on va apprendre à reconnaître <strong>tes émotions</strong> ensemble.<br><strong>Neuroo, Educa et Noury</strong> sont là, juste pour toi. »</div>
 
+    <div class="mode-switch" role="group" aria-label="Choix du mode">
+      <span class="ms-label">Mode&nbsp;:</span>
+      <button class="ms-btn is-on" id="ms-public" onclick="setMode('public')">🌼 Tout public</button>
+      <button class="ms-btn" id="ms-jannat" onclick="setMode('jannat')">🤲 Jannat Al Qalb</button>
+    </div>
+    <p class="jannat-only intro-jannat">Bismi-Llāh 🤍 On avance tout doucement, le cœur apaisé. Neuroo, Educa et Noury t'accompagnent, et on se rappelle qu'Allah est tout proche de toi.</p>
+
     <h2 style="text-align:center;margin-top:2rem">🛠️ Les modules de la séance</h2>
     <section class="modules">
       <button class="module-carte" onclick="go('mod1')"><span class="num">1</span><div class="ic">🌡️</div><h3>Le Thermomètre des Émotions</h3><p>L'enfant pointe l'intensité de son émotion. Educa explique ce niveau.</p><span class="jouer">▶ Jouer</span></button>
@@ -146,7 +167,7 @@
       <button class="module-carte" onclick="go('mod4')"><span class="num">4</span><div class="ic">🎁</div><h3>Le Coffre aux Trésors</h3><p>Tirage d'une carte « trésor » : une technique surprise à essayer ensemble.</p><span class="jouer">▶ Jouer</span></button>
       <button class="module-carte" onclick="go('mod5')"><span class="num">5</span><div class="ic">⭐</div><h3>Le Carnet d'Étoiles de Noury</h3><p>En fin de séance, Noury range les apprentissages et l'enfant gagne une étoile.</p><span class="jouer">▶ Jouer</span></button>
       <button class="module-carte" onclick="go('mod6')"><span class="num">6</span><div class="ic">📖</div><h3>L'Histoire à Choix</h3><p>Mini-scénette du quotidien : « Que fait Neuroo ? » L'enfant choisit.</p><span class="jouer">▶ Jouer</span></button>
-      <button class="module-carte isl" onclick="alert('La version Voie Chifā (dhikr doux, prophètes, ṣabr) s'active à l'étape suivante, après validation de la version tout public. 🤲')"><span class="num">🌙</span><div class="ic">🤲</div><h3>Variation Voie Chifā <span style="font-weight:400;font-size:.8rem;color:var(--muted)">(musulmane)</span></h3><p>Dhikr doux, prophètes ayant ressenti la même émotion, ṣabr en douceur.</p><span class="jouer">Bientôt</span></button>
+      <button class="module-carte isl" onclick="setMode('jannat');window.scrollTo(0,0)"><span class="num">🌙</span><div class="ic">🤲</div><h3>Mode Jannat Al Qalb <span style="font-weight:400;font-size:.8rem;color:var(--muted)">(musulman)</span></h3><p>Active une couche douce sur toute la boîte : dhikr simples, prophètes ayant ressenti la même émotion, cœur apaisé par le rappel d'Allah.</p><span class="jouer">✓ Activer le mode</span></button>
     </section>
 
     <div class="footer-et">« Comprendre chaque enfant, valoriser chaque parcours »<strong>Neuroo × Educa × Noury · Nawel Haddouch · Educa Typique</strong></div>
@@ -180,6 +201,7 @@
     <div class="bulle" id="bulle"></div>
     <div class="respi-txt" id="respi">Prêt·e ?</div>
     <div class="cycle-txt" id="cycle">3 respirations douces</div>
+    <p class="jannat-only" style="color:var(--sable-fonce);font-weight:600;margin:.6rem 0 0">En soufflant, tu peux murmurer tout bas « SubḥānAllāh » 🤍</p>
     <div style="margin-top:1.2rem"><button class="big-btn sec" id="bulle-start" onclick="bulleStart()">🫧 Commencer</button></div>
   </div>
 </main></div>
@@ -243,6 +265,14 @@
     var img = who==="educa"?IMG.ed:who==="noury"?IMG.no:IMG.ne;
     return '<div class="dlg '+cls+'"><img src="'+img+'" alt="" onerror="this.style.display=\'none\'"><div><b>'+name+'</b><p>'+text+'</p></div></div>';
   }
+  function jqCard(text){ return '<div class="dlg jq jannat-only"><span class="ico">🌙</span><div><b>Jannat Al Qalb</b><p>'+text+'</p></div></div>'; }
+  function setMode(m){
+    var jannat = (m==='jannat');
+    document.body.classList.toggle('jannat', jannat);
+    var pj=document.getElementById('ms-jannat'), pp=document.getElementById('ms-public');
+    if(pj) pj.classList.toggle('is-on', jannat); if(pp) pp.classList.toggle('is-on', !jannat);
+    try{ localStorage.setItem('neuroo-mode', m); }catch(e){}
+  }
   function go(id){
     var s=document.querySelectorAll('.screen'); for(var i=0;i<s.length;i++) s[i].classList.remove('active');
     var el=document.getElementById(id); if(el) el.classList.add('active');
@@ -292,12 +322,12 @@
 
   /* ---------- M3 Émotions ---------- */
   var EMOS=[
-    {k:"joie",e:"☀️",n:"Joyeux·se",col:"#FFE9A8",exp:"La joie, c'est quand ton cœur est tout léger et content.",tec:"Partage ton sourire ! Dis à quelqu'un ce qui te rend heureux·se."},
-    {k:"triste",e:"💧",n:"Triste",col:"#CDE6F5",exp:"La tristesse arrive quand quelque chose nous manque ou nous fait de la peine. C'est normal, elle passe.",tec:"Fais un câlin, ou dessine ta tristesse pour la faire sortir doucement."},
-    {k:"colere",e:"🌋",n:"En colère",col:"#FFD6C2",exp:"La colère, c'est une énergie forte quand quelque chose n'est pas juste pour toi.",tec:"Souffle fort 3 fois comme un dragon, ou serre un coussin très fort puis relâche."},
-    {k:"peur",e:"🌪️",n:"Apeuré·e",col:"#CBB6F6",exp:"La peur nous protège : elle prévient d'un danger. On peut la regarder avec Neuroo.",tec:"Nomme 3 choses que tu vois autour de toi. Tu es en sécurité ici. 🫶"},
-    {k:"fatigue",e:"😴",n:"Fatigué·e",col:"#E8DFF5",exp:"La fatigue dit que ton corps ou ta tête a besoin d'un peu de repos.",tec:"Étire-toi tout doucement, bâille un grand coup, et bois un peu d'eau."},
-    {k:"calme",e:"🌿",n:"Calme",col:"#BDEAD7",exp:"Le calme, c'est quand tout est doux à l'intérieur. Quelle belle émotion !",tec:"Profite de ce moment : respire lentement et souris à Neuroo. 🌸"}
+    {k:"joie",e:"☀️",n:"Joyeux·se",col:"#FFE9A8",exp:"La joie, c'est quand ton cœur est tout léger et content.",tec:"Partage ton sourire ! Dis à quelqu'un ce qui te rend heureux·se.",jq:"Quand ton cœur est content, tu peux dire « al-ḥamdu li-Llāh » 🤍 — merci mon Allah pour cette belle joie."},
+    {k:"triste",e:"💧",n:"Triste",col:"#CDE6F5",exp:"La tristesse arrive quand quelque chose nous manque ou nous fait de la peine. C'est normal, elle passe.",tec:"Fais un câlin, ou dessine ta tristesse pour la faire sortir doucement.",jq:"Le prophète Yaʿqūb (ʿalayhi s-salām) a connu un grand chagrin. La tristesse n'est pas interdite : tu peux la confier à Allah, Il entend toujours ton cœur. 🤲"},
+    {k:"colere",e:"🌋",n:"En colère",col:"#FFD6C2",exp:"La colère, c'est une énergie forte quand quelque chose n'est pas juste pour toi.",tec:"Souffle fort 3 fois comme un dragon, ou serre un coussin très fort puis relâche.",jq:"Quand la colère monte, tu peux dire « aʿūdhu bi-Llāh », t'asseoir et boire un peu d'eau tout doucement — c'est ce que le Prophète ﷺ nous a appris. 🤍"},
+    {k:"peur",e:"🌪️",n:"Apeuré·e",col:"#CBB6F6",exp:"La peur nous protège : elle prévient d'un danger. On peut la regarder avec Neuroo.",tec:"Nomme 3 choses que tu vois autour de toi. Tu es en sécurité ici. 🫶",jq:"Le prophète Mūsā (ʿalayhi s-salām) a eu peur, et Allah l'a rassuré : « Ne crains pas, Je suis avec toi. » Tu n'es jamais tout seul. 🤲"},
+    {k:"fatigue",e:"😴",n:"Fatigué·e",col:"#E8DFF5",exp:"La fatigue dit que ton corps ou ta tête a besoin d'un peu de repos.",tec:"Étire-toi tout doucement, bâille un grand coup, et bois un peu d'eau.",jq:"Se reposer, c'est permis et c'est bon : ton corps est un cadeau d'Allah qu'on prend soin de ménager. Dis « Bismi-Llāh » et repose-toi en douceur. 🌙"},
+    {k:"calme",e:"🌿",n:"Calme",col:"#BDEAD7",exp:"Le calme, c'est quand tout est doux à l'intérieur. Quelle belle émotion !",tec:"Profite de ce moment : respire lentement et souris à Neuroo. 🌸",jq:"« C'est par le rappel d'Allah que les cœurs s'apaisent. » Ferme les yeux, respire, et sens ton cœur tout tranquille. 🤍"}
   ];
   (function(){
     var g=document.getElementById('emo-grid'); var h="";
@@ -310,7 +340,7 @@
       var btns=g.querySelectorAll('button'); for(var j=0;j<btns.length;j++) btns[j].classList.remove('on');
       b.classList.add('on');
       var f=document.getElementById('nface'); f.textContent=em.e; f.style.background="radial-gradient(circle at 40% 35%,#fff,"+em.col+")"; f.style.borderColor=em.col;
-      document.getElementById('emo-dlg').innerHTML = dlg("educa","Educa", em.exp) + dlg("neuroo","Neuroo", "On essaie ? "+em.tec);
+      document.getElementById('emo-dlg').innerHTML = dlg("educa","Educa", em.exp) + dlg("neuroo","Neuroo", "On essaie ? "+em.tec) + jqCard(em.jq);
     });
   })();
 
@@ -393,6 +423,7 @@
   }
   function nextHistoire(){ hIdx=(hIdx+1)%HISTOIRES.length; renderHistoire(); window.scrollTo(0,0); }
 
+  (function(){ var m="public"; try{ m=localStorage.getItem('neuroo-mode')||"public"; }catch(e){} setMode(m); })();
   renderStars(); renderHistoire();
 </script>
 </body>
