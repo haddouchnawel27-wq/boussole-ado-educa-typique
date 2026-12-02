@@ -4,186 +4,396 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>La Boîte à Outils Émotions de Neuroo — Educa Typique</title>
-<meta name="description" content="Médiation thérapeutique des émotions pour les 6-10 ans. Neuroo ressent, Educa explique, Noury récapitule." />
+<meta name="description" content="Médiation thérapeutique des émotions pour les 6-10 ans : thermomètre, respiration, émotions de Neuroo, coffre aux trésors, carnet d'étoiles, histoire à choix. Neuroo ressent, Educa explique, Noury récapitule." />
+<meta name="theme-color" content="#F39BC2" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E" />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
-<!-- Charte officielle Boîte NeuroPed -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="../_assets/charte.css" />
 <style>
-  /* Aperçu — Boîte à Outils Émotions de Neuroo (s'appuie sur charte.css) */
-  body { padding-bottom: 60px; }
-  .ruban-apercu {
-    background: var(--lavande); color: var(--violet-fonce);
-    text-align: center; padding: .55rem 1rem; font-weight: 700; font-size: .9rem;
-    font-family: var(--font-titre);
-  }
-  .hero {
-    background: linear-gradient(135deg, var(--rose-clair), var(--lavande) 55%, var(--turquoise));
-    padding: 2.4rem 1.2rem 2.8rem; text-align: center; position: relative; overflow: hidden;
-  }
-  .hero .marque { font-family: var(--font-titre); font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: .8rem; color: var(--violet-fonce); }
-  .hero h1 { color: #fff; text-shadow: 0 2px 6px rgba(124,92,191,.35); margin: .3em 0 .2em; }
-  .hero .slogan { color: var(--violet-fonce); font-style: italic; font-weight: 600; max-width: 40ch; margin: 0 auto; }
+  body{padding-bottom:40px;background:linear-gradient(135deg,#fff,var(--beige))}
+  .wrap{max-width:900px;margin:0 auto;padding:1rem 1.1rem}
 
-  /* Mascottes */
-  .mascottes { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; margin: 1.8rem auto 0; max-width: 760px; }
-  .masc { flex: 1 1 200px; max-width: 230px; background: #fff; border-radius: var(--r-xl); padding: 1.2rem; box-shadow: var(--shadow-md); text-align: center; }
-  .masc-img-wrap {
-    width: 120px; height: 120px; margin: 0 auto .6rem; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
-    background: radial-gradient(circle at 40% 35%, #fff, var(--beige));
-    border: 3px solid var(--menthe);
-  }
-  .masc-img-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
-  .masc-emoji { font-size: 3.2rem; }
-  .masc.neuroo .masc-img-wrap { border-color: var(--turquoise); }
-  .masc.educa  .masc-img-wrap { border-color: var(--lavande); }
-  .masc.noury  .masc-img-wrap { border-color: var(--rose-soutenu); }
-  .masc h3 { margin: .2em 0; }
-  .masc.neuroo h3 { color: var(--teal-titre); }
-  .masc.educa  h3 { color: var(--violet-titre); }
-  .masc.noury  h3 { color: var(--rose-titre); }
-  .masc .role { font-size: .82rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
-  .masc p { font-size: .9rem; color: var(--texte); margin: .5em 0 0; }
+  /* écrans */
+  .screen{display:none;animation:fade .3s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.screen,.bulle,*{animation:none!important;transition:none!important}}
 
-  /* Pédagogie cachée */
-  .pedago { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; align-items: center; margin: 1.6rem auto; }
-  .pedago .etape { background: #fff; border-radius: 999px; padding: .6em 1.2em; font-family: var(--font-titre); font-weight: 700; box-shadow: var(--shadow-sm); }
-  .pedago .etape.r { color: var(--teal-titre); } .pedago .etape.c { color: var(--violet-titre); } .pedago .etape.i { color: var(--rose-titre); }
-  .pedago .fleche { font-size: 1.4rem; color: var(--muted); }
+  /* HERO / HOME */
+  .hero{background:linear-gradient(135deg,var(--rose-clair),var(--lavande) 55%,var(--turquoise));
+    padding:2.2rem 1.2rem 2.4rem;text-align:center;position:relative;overflow:hidden;border-radius:0 0 var(--r-xl) var(--r-xl)}
+  .hero .marque{font-family:var(--font-titre);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:.78rem;color:var(--violet-fonce)}
+  .hero h1{color:#fff;text-shadow:0 2px 6px rgba(124,92,191,.35);margin:.3em 0 .2em}
+  .hero .slogan{color:var(--violet-fonce);font-style:italic;font-weight:600;max-width:42ch;margin:0 auto}
+  .mascottes{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;margin:1.6rem auto 0;max-width:760px}
+  .masc{flex:1 1 180px;max-width:210px;background:#fff;border-radius:var(--r-xl);padding:1rem;box-shadow:var(--shadow-md);text-align:center}
+  .masc-img-wrap{width:104px;height:104px;margin:0 auto .5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:radial-gradient(circle at 40% 35%,#fff,var(--beige));border:3px solid var(--menthe)}
+  .masc-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+  .masc-emoji{font-size:3rem}
+  .masc.neuroo .masc-img-wrap{border-color:var(--turquoise)} .masc.educa .masc-img-wrap{border-color:var(--lavande)} .masc.noury .masc-img-wrap{border-color:var(--rose-soutenu)}
+  .masc h3{margin:.2em 0} .masc.neuroo h3{color:var(--teal-titre)} .masc.educa h3{color:var(--violet-titre)} .masc.noury h3{color:var(--rose-titre)}
+  .masc .role{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .masc p{font-size:.86rem;color:var(--texte);margin:.4em 0 0}
 
-  .formule {
-    background: linear-gradient(135deg, #fff, var(--rose-clair)); border: 1px dashed var(--lavande);
-    border-radius: var(--r-lg); padding: 1.4rem 1.6rem; max-width: 640px; margin: 0 auto;
-    text-align: center; font-family: var(--font-titre); font-size: 1.15rem; line-height: 1.7; color: var(--texte);
-  }
-  .formule strong { color: var(--rose-titre); }
+  .pedago{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center;margin:1.6rem auto}
+  .pedago .etape{background:#fff;border-radius:999px;padding:.55em 1.1em;font-family:var(--font-titre);font-weight:700;box-shadow:var(--shadow-sm)}
+  .pedago .etape.r{color:var(--teal-titre)} .pedago .etape.c{color:var(--violet-titre)} .pedago .etape.i{color:var(--rose-titre)}
+  .pedago .fleche{font-size:1.3rem;color:var(--muted)}
+  .formule{background:linear-gradient(135deg,#fff,var(--rose-clair));border:1px dashed var(--lavande);border-radius:var(--r-lg);padding:1.3rem 1.5rem;max-width:640px;margin:0 auto;text-align:center;font-family:var(--font-titre);font-size:1.1rem;line-height:1.7;color:var(--texte)}
+  .formule strong{color:var(--rose-titre)}
 
-  /* Modules */
-  .modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.1rem; }
-  .module-carte {
-    background: #fff; border-radius: var(--r-lg); padding: 1.3rem; box-shadow: var(--shadow-sm);
-    border-top: 6px solid var(--rose-soutenu); position: relative; transition: transform .15s, box-shadow .15s;
-  }
-  .module-carte:nth-child(6n+1){ border-top-color: var(--rose-soutenu); }
-  .module-carte:nth-child(6n+2){ border-top-color: var(--turquoise); }
-  .module-carte:nth-child(6n+3){ border-top-color: var(--lavande); }
-  .module-carte:nth-child(6n+4){ border-top-color: var(--peche); }
-  .module-carte:nth-child(6n+5){ border-top-color: var(--menthe); }
-  .module-carte:nth-child(6n+6){ border-top-color: var(--rose-clair); }
-  .module-carte:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
-  .module-carte .num { position: absolute; top: 1rem; right: 1rem; width: 30px; height: 30px; border-radius: 50%; background: var(--beige); color: var(--violet-titre); display: flex; align-items: center; justify-content: center; font-family: var(--font-titre); font-weight: 800; font-size: .9rem; }
-  .module-carte .ic { font-size: 2.4rem; }
-  .module-carte h3 { margin: .3em 0 .2em; color: var(--violet-titre); }
-  .module-carte p { font-size: .9rem; color: var(--muted); margin: 0; }
-  .badge-bientot { display: inline-block; margin-top: .8rem; background: var(--menthe); color: var(--teal-fonce); font-family: var(--font-titre); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: .3em .9em; border-radius: 999px; }
-  .badge-isl { border-top-color: var(--sable-or) !important; }
-  .badge-isl .ic { }
-  .module-carte.isl { background: linear-gradient(135deg, #fff, var(--sable-clair)); }
-  .module-carte.isl h3 { color: var(--sable-fonce); }
-  .module-carte.isl .badge-bientot { background: #efe2c4; color: var(--sable-fonce); }
+  /* grille modules */
+  .modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin-top:1.4rem}
+  .module-carte{background:#fff;border:none;text-align:left;font:inherit;cursor:pointer;border-radius:var(--r-lg);padding:1.3rem;box-shadow:var(--shadow-sm);border-top:6px solid var(--rose-soutenu);position:relative;transition:transform .15s,box-shadow .15s}
+  .module-carte:nth-child(6n+1){border-top-color:var(--rose-soutenu)} .module-carte:nth-child(6n+2){border-top-color:var(--turquoise)}
+  .module-carte:nth-child(6n+3){border-top-color:var(--lavande)} .module-carte:nth-child(6n+4){border-top-color:var(--peche)}
+  .module-carte:nth-child(6n+5){border-top-color:var(--menthe)} .module-carte:nth-child(6n+6){border-top-color:var(--rose-clair)}
+  .module-carte:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+  .module-carte .num{position:absolute;top:1rem;right:1rem;width:30px;height:30px;border-radius:50%;background:var(--beige);color:var(--violet-titre);display:flex;align-items:center;justify-content:center;font-family:var(--font-titre);font-weight:800;font-size:.9rem}
+  .module-carte .ic{font-size:2.4rem} .module-carte h3{margin:.3em 0 .2em;color:var(--violet-titre)} .module-carte p{font-size:.88rem;color:var(--muted);margin:0}
+  .jouer{display:inline-block;margin-top:.8rem;background:var(--rose-soutenu);color:#fff;font-family:var(--font-titre);font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:.35em 1em;border-radius:999px}
+  .module-carte.isl{background:linear-gradient(135deg,#fff,var(--sable-clair))} .module-carte.isl h3{color:var(--sable-fonce)} .module-carte.isl .jouer{background:#d9c08a;color:var(--sable-fonce)}
 
-  .footer-et { text-align: center; color: var(--muted); font-style: italic; padding: 2rem 1rem; }
-  .footer-et strong { display: block; font-style: normal; font-family: var(--font-titre); color: var(--violet-titre); letter-spacing: 1px; text-transform: uppercase; font-size: .8rem; margin-top: .4rem; }
+  /* en-tête d'un module */
+  .mod-top{display:flex;align-items:center;gap:1rem;margin:1rem 0 1.2rem}
+  .btn-retour{background:#fff;border:1px solid var(--border);border-radius:999px;padding:.55em 1.1em;font-family:var(--font-titre);font-weight:700;color:var(--violet-titre);cursor:pointer;box-shadow:var(--shadow-sm)}
+  .btn-retour:hover{background:var(--beige)}
+  .mod-title{font-family:var(--font-titre);font-weight:800;color:var(--violet-titre);font-size:clamp(1.3rem,3vw,1.8rem);margin:0}
+  .panneau{background:#fff;border-radius:var(--r-xl);box-shadow:var(--shadow-md);padding:clamp(1.2rem,4vw,2rem);text-align:center}
+
+  /* bulles mascottes (dialogue) */
+  .dlg{display:flex;gap:.8rem;align-items:flex-start;text-align:left;background:var(--beige);border-radius:var(--r-lg);padding:1rem 1.1rem;margin:.8rem 0}
+  .dlg img{width:52px;height:52px;border-radius:50%;background:#fff;flex-shrink:0;object-fit:contain;border:2px solid var(--lavande)}
+  .dlg.ed img{border-color:var(--lavande)} .dlg.ne img{border-color:var(--turquoise)} .dlg.no img{border-color:var(--rose-soutenu)}
+  .dlg b{font-family:var(--font-titre)} .dlg.ed b{color:var(--violet-titre)} .dlg.ne b{color:var(--teal-titre)} .dlg.no b{color:var(--rose-titre)}
+  .dlg p{margin:.2em 0 0;color:var(--texte)}
+
+  .big-btn{background:var(--rose-soutenu);color:#fff;border:none;border-radius:999px;padding:.9em 1.8em;font-family:var(--font-titre);font-weight:800;font-size:1.1rem;cursor:pointer;box-shadow:var(--shadow-md);transition:transform .15s}
+  .big-btn:hover{transform:translateY(-2px)} .big-btn.sec{background:var(--turquoise)} .big-btn.calm{background:var(--lavande)}
+
+  /* M1 thermomètre */
+  .thermo-zone{display:flex;gap:1.6rem;justify-content:center;align-items:flex-end;flex-wrap:wrap}
+  .thermo{width:70px;height:280px;background:#fff;border:3px solid var(--border);border-radius:40px;position:relative;overflow:hidden;display:flex;align-items:flex-end}
+  .thermo .merc{width:100%;height:0;border-radius:0 0 36px 36px;transition:height .5s ease,background .4s}
+  .levels{display:flex;flex-direction:column-reverse;gap:.5rem}
+  .levels button{background:#fff;border:2px solid var(--border);border-radius:14px;padding:.6em 1em;font-family:var(--font-titre);font-weight:700;color:var(--texte);cursor:pointer;min-width:170px;text-align:left}
+  .levels button:hover{border-color:var(--rose-soutenu)} .levels button.on{background:var(--rose-clair);border-color:var(--rose-soutenu)}
+
+  /* M2 bulle */
+  .bulle{width:150px;height:150px;border-radius:50%;margin:1rem auto;background:radial-gradient(circle at 38% 32%,#fff,var(--turquoise));box-shadow:0 10px 30px rgba(142,217,210,.5);transition:transform 4s ease-in-out;transform:scale(.6)}
+  .bulle.in{transform:scale(1.25)} .respi-txt{font-family:var(--font-titre);font-weight:800;font-size:1.4rem;color:var(--teal-titre);min-height:1.6em}
+  .cycle-txt{color:var(--muted);font-weight:700}
+
+  /* M3 émotions */
+  .emo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1rem 0}
+  .emo-grid button{background:#fff;border:2px solid var(--border);border-radius:var(--r-lg);padding:1rem .6rem;cursor:pointer;font:inherit;transition:transform .12s}
+  .emo-grid button:hover{transform:translateY(-3px);border-color:var(--rose-soutenu)} .emo-grid button.on{border-color:var(--rose-soutenu);background:var(--rose-clair)}
+  .emo-grid .e{font-size:2.2rem;display:block} .emo-grid .n{font-family:var(--font-titre);font-weight:700;color:var(--violet-titre);font-size:.9rem;margin-top:.2em}
+  .neuroo-face{width:150px;height:150px;border-radius:50%;margin:.4rem auto 1rem;display:flex;align-items:center;justify-content:center;font-size:5rem;background:radial-gradient(circle at 40% 35%,#fff,var(--beige));border:4px solid var(--turquoise);transition:border-color .4s,background .4s}
+
+  /* M4 coffre */
+  .coffre{font-size:5.5rem;cursor:pointer;transition:transform .2s} .coffre:hover{transform:scale(1.07) rotate(-3deg)}
+  .carte-tresor{background:linear-gradient(135deg,#fff,var(--jaune-doux));border:2px dashed var(--peche);border-radius:var(--r-xl);padding:1.6rem;max-width:420px;margin:1rem auto 0}
+  .carte-tresor .te{font-size:3.4rem} .carte-tresor h3{color:var(--rose-titre);margin:.3em 0} .carte-tresor p{color:var(--texte);margin:0}
+
+  /* M5 carnet */
+  .checks{text-align:left;max-width:440px;margin:0 auto}
+  .checks label{display:flex;gap:.7rem;align-items:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:.8rem 1rem;margin:.5rem 0;cursor:pointer;font-weight:700;color:var(--texte)}
+  .checks input{width:22px;height:22px;accent-color:var(--rose-soutenu)}
+  .jar{font-size:1.8rem;letter-spacing:.1em;margin:1rem 0;min-height:2rem}
+  .star-count{font-family:var(--font-titre);font-weight:800;color:var(--rose-titre)}
+
+  /* M6 histoire */
+  .scene{font-family:var(--font-titre);font-size:1.15rem;color:var(--texte);line-height:1.6;max-width:560px;margin:0 auto}
+  .choix{display:grid;gap:.7rem;max-width:520px;margin:1.2rem auto 0}
+  .choix button{background:#fff;border:2px solid var(--border);border-radius:16px;padding:.9em 1.1em;font:inherit;font-weight:700;color:var(--texte);cursor:pointer;text-align:left}
+  .choix button:hover{border-color:var(--lavande)}
+
+  .footer-et{text-align:center;color:var(--muted);font-style:italic;padding:2rem 1rem}
+  .footer-et strong{display:block;font-style:normal;font-family:var(--font-titre);color:var(--violet-titre);letter-spacing:1px;text-transform:uppercase;font-size:.78rem;margin-top:.4rem}
+  .retour-lien{display:inline-block;margin:0 0 .4rem;color:var(--violet-titre);font-weight:700;text-decoration:none}
+  @media(max-width:520px){.emo-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 
-<div class="ruban-apercu">👀 Aperçu visuel à valider — les mascottes apparaîtront dès que les images seront déposées</div>
+<!-- ============ ACCUEIL ============ -->
+<div id="home" class="screen active">
+  <header class="hero">
+    <div class="marque">Educa Typique · Parcours Clarté TND</div>
+    <h1>🧠 La Boîte à Outils Émotions de Neuroo 💗</h1>
+    <p class="slogan">Médiation thérapeutique des émotions · enfants 6-10 ans</p>
+    <div class="mascottes">
+      <div class="masc neuroo"><div class="masc-img-wrap"><img src="../assets/mascottes/neuroo.png" alt="Neuroo" onerror="this.remove()"><span class="masc-emoji">🧠</span></div><div class="role">L'explorateur</div><h3>Neuroo</h3><p>Il <strong>ressent</strong> et change d'expression avec l'émotion de l'enfant.</p></div>
+      <div class="masc educa"><div class="masc-img-wrap"><img src="../assets/mascottes/educa.png" alt="Educa" onerror="this.remove()"><span class="masc-emoji">💜</span></div><div class="role">L'explicateuse</div><h3>Educa</h3><p>Elle <strong>explique</strong> le pourquoi et propose les techniques.</p></div>
+      <div class="masc noury"><div class="masc-img-wrap"><img src="../assets/mascottes/noury.png" alt="Noury" onerror="this.remove()"><span class="masc-emoji">🎀</span></div><div class="role">La récapitulatrice</div><h3>Noury</h3><p>Elle <strong>récapitule</strong> et valorise la progression dans son carnet.</p></div>
+    </div>
+  </header>
 
-<header class="hero">
-  <div class="marque">Educa Typique · Parcours Clarté TND</div>
-  <h1>🧠 La Boîte à Outils Émotions de Neuroo 💗</h1>
-  <p class="slogan">Médiation thérapeutique des émotions · enfants 6-10 ans · « Comprendre chaque enfant, valoriser chaque parcours »</p>
+  <main class="wrap">
+    <div class="pedago">
+      <span class="etape r">Ressentir 🧠</span><span class="fleche">→</span>
+      <span class="etape c">Comprendre 💜</span><span class="fleche">→</span>
+      <span class="etape i">Intégrer 🎀</span>
+    </div>
+    <div class="formule">« Coucou ! 🌸 Aujourd'hui, on va apprendre à reconnaître <strong>tes émotions</strong> ensemble.<br><strong>Neuroo, Educa et Noury</strong> sont là, juste pour toi. »</div>
 
-  <div class="mascottes">
-    <div class="masc neuroo">
-      <div class="masc-img-wrap"><img src="../assets/mascottes/neuroo.png" alt="Neuroo" onerror="this.remove()"><span class="masc-emoji">🧠</span></div>
-      <div class="role">L'explorateur</div>
-      <h3>Neuroo</h3>
-      <p>Curieux et joueur. Il <strong>ressent</strong> et change d'expression avec l'émotion de l'enfant.</p>
+    <h2 style="text-align:center;margin-top:2rem">🛠️ Les modules de la séance</h2>
+    <section class="modules">
+      <button class="module-carte" onclick="go('mod1')"><span class="num">1</span><div class="ic">🌡️</div><h3>Le Thermomètre des Émotions</h3><p>L'enfant pointe l'intensité de son émotion. Educa explique ce niveau.</p><span class="jouer">▶ Jouer</span></button>
+      <button class="module-carte" onclick="go('mod2')"><span class="num">2</span><div class="ic">🎈</div><h3>La Bulle Magique</h3><p>Une bulle gonfle et dégonfle : Neuroo respire avec l'enfant. 3 cycles.</p><span class="jouer">▶ Jouer</span></button>
+      <button class="module-carte" onclick="go('mod3')"><span class="num">3</span><div class="ic">🧠</div><h3>Que ressent Neuroo aujourd'hui ?</h3><p>L'enfant choisit l'émotion de Neuroo. Educa explique, Neuroo propose une technique.</p><span class="jouer">▶ Jouer</span></button>
+      <button class="module-carte" onclick="go('mod4')"><span class="num">4</span><div class="ic">🎁</div><h3>Le Coffre aux Trésors</h3><p>Tirage d'une carte « trésor » : une technique surprise à essayer ensemble.</p><span class="jouer">▶ Jouer</span></button>
+      <button class="module-carte" onclick="go('mod5')"><span class="num">5</span><div class="ic">⭐</div><h3>Le Carnet d'Étoiles de Noury</h3><p>En fin de séance, Noury range les apprentissages et l'enfant gagne une étoile.</p><span class="jouer">▶ Jouer</span></button>
+      <button class="module-carte" onclick="go('mod6')"><span class="num">6</span><div class="ic">📖</div><h3>L'Histoire à Choix</h3><p>Mini-scénette du quotidien : « Que fait Neuroo ? » L'enfant choisit.</p><span class="jouer">▶ Jouer</span></button>
+      <button class="module-carte isl" onclick="alert('La version Voie Chifā (dhikr doux, prophètes, ṣabr) s'active à l'étape suivante, après validation de la version tout public. 🤲')"><span class="num">🌙</span><div class="ic">🤲</div><h3>Variation Voie Chifā <span style="font-weight:400;font-size:.8rem;color:var(--muted)">(musulmane)</span></h3><p>Dhikr doux, prophètes ayant ressenti la même émotion, ṣabr en douceur.</p><span class="jouer">Bientôt</span></button>
+    </section>
+
+    <div class="footer-et">« Comprendre chaque enfant, valoriser chaque parcours »<strong>Neuroo × Educa × Noury · Nawel Haddouch · Educa Typique</strong></div>
+  </main>
+</div>
+
+<!-- ============ MODULE 1 — THERMOMÈTRE ============ -->
+<div id="mod1" class="screen"><main class="wrap">
+  <div class="mod-top"><button class="btn-retour" onclick="go('home')">← Les modules</button><h2 class="mod-title">🌡️ Le Thermomètre des Émotions</h2></div>
+  <div class="panneau">
+    <p style="color:var(--muted);font-weight:700">C'est quoi, ton émotion, là, maintenant ? Montre-la sur le thermomètre.</p>
+    <div class="thermo-zone">
+      <div class="thermo"><div class="merc" id="merc"></div></div>
+      <div class="levels" id="levels">
+        <button data-l="1">1 · Tout petit 🌿</button>
+        <button data-l="2">2 · Un peu 🌤️</button>
+        <button data-l="3">3 · Moyen ☁️</button>
+        <button data-l="4">4 · Fort 🌧️</button>
+        <button data-l="5">5 · Très très fort 🌋</button>
+      </div>
     </div>
-    <div class="masc educa">
-      <div class="masc-img-wrap"><img src="../assets/mascottes/educa.png" alt="Educa" onerror="this.remove()"><span class="masc-emoji">💜</span></div>
-      <div class="role">L'explicateuse</div>
-      <h3>Educa</h3>
-      <p>Bienveillante et structurée. Elle <strong>explique</strong> le pourquoi et propose les techniques.</p>
-    </div>
-    <div class="masc noury">
-      <div class="masc-img-wrap"><img src="../assets/mascottes/noury.png" alt="Noury" onerror="this.remove()"><span class="masc-emoji">🎀</span></div>
-      <div class="role">La récapitulatrice</div>
-      <h3>Noury</h3>
-      <p>Douce et organisée. Elle <strong>récapitule</strong> et valorise la progression dans son carnet.</p>
-    </div>
+    <div id="thermo-dlg" style="margin-top:1.2rem"></div>
   </div>
-</header>
+</main></div>
 
-<main class="container">
-
-  <div class="pedago">
-    <span class="etape r">Ressentir 🧠</span><span class="fleche">→</span>
-    <span class="etape c">Comprendre 💜</span><span class="fleche">→</span>
-    <span class="etape i">Intégrer 🎀</span>
+<!-- ============ MODULE 2 — BULLE MAGIQUE ============ -->
+<div id="mod2" class="screen"><main class="wrap">
+  <div class="mod-top"><button class="btn-retour" onclick="go('home')">← Les modules</button><h2 class="mod-title">🎈 La Bulle Magique</h2></div>
+  <div class="panneau">
+    <div class="dlg ne"><img src="../assets/mascottes/neuroo.png" alt="" onerror="this.style.display='none'"><div><b>Neuroo</b><p>On respire ensemble, tout doucement. Suis la bulle avec tes yeux. 🫧</p></div></div>
+    <div class="bulle" id="bulle"></div>
+    <div class="respi-txt" id="respi">Prêt·e ?</div>
+    <div class="cycle-txt" id="cycle">3 respirations douces</div>
+    <div style="margin-top:1.2rem"><button class="big-btn sec" id="bulle-start" onclick="bulleStart()">🫧 Commencer</button></div>
   </div>
+</main></div>
 
-  <div class="formule">
-    « Coucou ! 🌸 Aujourd'hui, on va apprendre à reconnaître <strong>tes émotions</strong> ensemble.<br>
-    <strong>Neuroo, Educa et Noury</strong> sont là, juste pour toi. »
+<!-- ============ MODULE 3 — ÉMOTIONS DE NEUROO ============ -->
+<div id="mod3" class="screen"><main class="wrap">
+  <div class="mod-top"><button class="btn-retour" onclick="go('home')">← Les modules</button><h2 class="mod-title">🧠 Que ressent Neuroo aujourd'hui ?</h2></div>
+  <div class="panneau">
+    <div class="neuroo-face" id="nface">🧠</div>
+    <p style="color:var(--muted);font-weight:700">Clique sur l'émotion qui ressemble à ce que tu ressens.</p>
+    <div class="emo-grid" id="emo-grid"></div>
+    <div id="emo-dlg"></div>
   </div>
+</main></div>
 
-  <h2 style="text-align:center; margin-top:2.2rem;">🛠️ Les modules</h2>
-
-  <section class="modules">
-    <div class="module-carte">
-      <span class="num">1</span><div class="ic">🌡️</div>
-      <h3>Le Thermomètre des Émotions</h3>
-      <p>L'enfant pointe l'intensité de son émotion sur une échelle visuelle. Educa explique ce niveau.</p>
-      <span class="badge-bientot">À construire</span>
-    </div>
-    <div class="module-carte">
-      <span class="num">2</span><div class="ic">🎈</div>
-      <h3>La Bulle Magique</h3>
-      <p>Une bulle gonfle et dégonfle : Neuroo respire avec l'enfant. 3 cycles guidés.</p>
-      <span class="badge-bientot">À construire</span>
-    </div>
-    <div class="module-carte">
-      <span class="num">3</span><div class="ic">🧠</div>
-      <h3>Que ressent Neuroo aujourd'hui ?</h3>
-      <p>L'enfant choisit l'expression de Neuroo qui lui ressemble. Educa explique, Neuroo propose une technique.</p>
-      <span class="badge-bientot">À construire</span>
-    </div>
-    <div class="module-carte">
-      <span class="num">4</span><div class="ic">🎁</div>
-      <h3>Le Coffre aux Trésors</h3>
-      <p>Tirage d'une carte « trésor » : une technique surprise illustrée à essayer ensemble.</p>
-      <span class="badge-bientot">À construire</span>
-    </div>
-    <div class="module-carte">
-      <span class="num">5</span><div class="ic">⭐</div>
-      <h3>Le Carnet d'Étoiles de Noury</h3>
-      <p>En fin de séance, Noury range les apprentissages et l'enfant gagne une étoile.</p>
-      <span class="badge-bientot">À construire</span>
-    </div>
-    <div class="module-carte">
-      <span class="num">6</span><div class="ic">📖</div>
-      <h3>L'Histoire à Choix</h3>
-      <p>Mini-scénette du quotidien : « Que fait Neuroo ? » L'enfant choisit parmi 3 options.</p>
-      <span class="badge-bientot">À construire</span>
-    </div>
-    <div class="module-carte isl badge-isl">
-      <span class="num">🌙</span><div class="ic">🤲</div>
-      <h3>Variation Voie Chifā <span style="font-weight:400;font-size:.8rem;color:var(--muted)">(version musulmane)</span></h3>
-      <p>Dhikr doux, prophètes ayant ressenti la même émotion (Yūnus, Yūsuf, Maryam), notion de ṣabr en douceur.</p>
-      <span class="badge-bientot">Option activable</span>
-    </div>
-  </section>
-
-  <div class="footer-et">
-    « Comprendre chaque enfant, valoriser chaque parcours »
-    <strong>Neuroo × Educa × Noury · Nawel Haddouch · Educa Typique</strong>
+<!-- ============ MODULE 4 — COFFRE AUX TRÉSORS ============ -->
+<div id="mod4" class="screen"><main class="wrap">
+  <div class="mod-top"><button class="btn-retour" onclick="go('home')">← Les modules</button><h2 class="mod-title">🎁 Le Coffre aux Trésors</h2></div>
+  <div class="panneau">
+    <p style="color:var(--muted);font-weight:700">Ouvre le coffre et découvre une technique surprise à essayer ensemble !</p>
+    <div class="coffre" id="coffre" onclick="ouvrirCoffre()" role="button" tabindex="0">🎁</div>
+    <div id="tresor"></div>
+    <div style="margin-top:1rem"><button class="big-btn" onclick="ouvrirCoffre()">🎁 Tirer une carte</button></div>
   </div>
+</main></div>
 
-</main>
+<!-- ============ MODULE 5 — CARNET D'ÉTOILES ============ -->
+<div id="mod5" class="screen"><main class="wrap">
+  <div class="mod-top"><button class="btn-retour" onclick="go('home')">← Les modules</button><h2 class="mod-title">⭐ Le Carnet d'Étoiles de Noury</h2></div>
+  <div class="panneau">
+    <div class="dlg no"><img src="../assets/mascottes/noury.png" alt="" onerror="this.style.display='none'"><div><b>Noury</b><p>On range ce que tu as appris aujourd'hui ? Coche ce que tu as fait, puis gagne ton étoile ! 🌟</p></div></div>
+    <div class="checks" id="checks">
+      <label><input type="checkbox"> J'ai reconnu une émotion</label>
+      <label><input type="checkbox"> J'ai respiré avec Neuroo</label>
+      <label><input type="checkbox"> J'ai essayé une technique</label>
+      <label><input type="checkbox"> J'ai parlé de ce que je ressens</label>
+    </div>
+    <div style="margin-top:1rem"><button class="big-btn calm" onclick="gagnerEtoile()">⭐ Gagner mon étoile</button></div>
+    <p class="star-count" id="star-count"></p>
+    <div class="jar" id="jar"></div>
+    <button class="btn-retour" style="font-size:.8rem" onclick="resetEtoiles()">Vider le carnet</button>
+  </div>
+</main></div>
 
+<!-- ============ MODULE 6 — HISTOIRE À CHOIX ============ -->
+<div id="mod6" class="screen"><main class="wrap">
+  <div class="mod-top"><button class="btn-retour" onclick="go('home')">← Les modules</button><h2 class="mod-title">📖 L'Histoire à Choix</h2></div>
+  <div class="panneau">
+    <div class="dlg ne"><img src="../assets/mascottes/neuroo.png" alt="" onerror="this.style.display='none'"><div><b>Neuroo</b><p id="scene-intro">Écoute bien l'histoire, puis aide Neuroo à choisir.</p></div></div>
+    <div class="scene" id="scene"></div>
+    <div class="choix" id="choix"></div>
+    <div id="histo-rep"></div>
+    <div id="histo-nav" style="margin-top:1rem"></div>
+  </div>
+</main></div>
+
+<script>
+  var IMG = { ne:"../assets/mascottes/neuroo.png", ed:"../assets/mascottes/educa.png", no:"../assets/mascottes/noury.png" };
+  function dlg(who, name, text){
+    var cls = who==="educa"?"ed":who==="noury"?"no":"ne";
+    var img = who==="educa"?IMG.ed:who==="noury"?IMG.no:IMG.ne;
+    return '<div class="dlg '+cls+'"><img src="'+img+'" alt="" onerror="this.style.display=\'none\'"><div><b>'+name+'</b><p>'+text+'</p></div></div>';
+  }
+  function go(id){
+    var s=document.querySelectorAll('.screen'); for(var i=0;i<s.length;i++) s[i].classList.remove('active');
+    var el=document.getElementById(id); if(el) el.classList.add('active');
+    window.scrollTo(0,0); bulleStop();
+  }
+
+  /* ---------- M1 Thermomètre ---------- */
+  var THERMO = {
+    1:{c:"#BDEAD7",t:"C'est tout petit, presque calme. 🌿 On peut continuer tranquillement."},
+    2:{c:"#8ED9D2",t:"Un peu. Tu le sens, mais ça va. On respire un coup ensemble ?"},
+    3:{c:"#FFE9A8",t:"Moyen. 🌤️ C'est le bon moment pour une petite technique douce."},
+    4:{c:"#FFD6C2",t:"C'est fort ! 🌧️ On va aider ton corps à redescendre. Essaie la Bulle Magique."},
+    5:{c:"#F39BC2",t:"Très très fort. 🌋 Tu n'es pas seul·e. On respire ensemble, tout doucement."}
+  };
+  document.getElementById('levels').addEventListener('click', function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var l=+b.getAttribute('data-l');
+    var btns=this.querySelectorAll('button'); for(var i=0;i<btns.length;i++) btns[i].classList.remove('on');
+    b.classList.add('on');
+    var merc=document.getElementById('merc'); merc.style.height=(l*20)+"%"; merc.style.background=THERMO[l].c;
+    document.getElementById('thermo-dlg').innerHTML = dlg("educa","Educa", THERMO[l].t);
+  });
+
+  /* ---------- M2 Bulle ---------- */
+  var bulleTimer=null, bulleCycle=0;
+  function bulleStart(){
+    bulleStop(); bulleCycle=0;
+    document.getElementById('bulle-start').textContent="🔄 Recommencer";
+    phaseIn();
+  }
+  function phaseIn(){
+    var b=document.getElementById('bulle'); b.classList.add('in');
+    document.getElementById('respi').textContent="Inspire par le nez… 🌸";
+    document.getElementById('cycle').textContent="Respiration "+(bulleCycle+1)+" / 3";
+    bulleTimer=setTimeout(phaseOut,4200);
+  }
+  function phaseOut(){
+    var b=document.getElementById('bulle'); b.classList.remove('in');
+    document.getElementById('respi').textContent="Souffle par la bouche… 🫧";
+    bulleTimer=setTimeout(function(){
+      bulleCycle++;
+      if(bulleCycle<3){ phaseIn(); }
+      else{ document.getElementById('respi').textContent="Bravo ! Ton corps est plus calme. 🌿"; document.getElementById('cycle').textContent="C'était doux, non ?"; document.getElementById('bulle-start').textContent="🫧 Recommencer"; }
+    },4200);
+  }
+  function bulleStop(){ if(bulleTimer){clearTimeout(bulleTimer);bulleTimer=null;} var b=document.getElementById('bulle'); if(b) b.classList.remove('in'); }
+
+  /* ---------- M3 Émotions ---------- */
+  var EMOS=[
+    {k:"joie",e:"☀️",n:"Joyeux·se",col:"#FFE9A8",exp:"La joie, c'est quand ton cœur est tout léger et content.",tec:"Partage ton sourire ! Dis à quelqu'un ce qui te rend heureux·se."},
+    {k:"triste",e:"💧",n:"Triste",col:"#CDE6F5",exp:"La tristesse arrive quand quelque chose nous manque ou nous fait de la peine. C'est normal, elle passe.",tec:"Fais un câlin, ou dessine ta tristesse pour la faire sortir doucement."},
+    {k:"colere",e:"🌋",n:"En colère",col:"#FFD6C2",exp:"La colère, c'est une énergie forte quand quelque chose n'est pas juste pour toi.",tec:"Souffle fort 3 fois comme un dragon, ou serre un coussin très fort puis relâche."},
+    {k:"peur",e:"🌪️",n:"Apeuré·e",col:"#CBB6F6",exp:"La peur nous protège : elle prévient d'un danger. On peut la regarder avec Neuroo.",tec:"Nomme 3 choses que tu vois autour de toi. Tu es en sécurité ici. 🫶"},
+    {k:"fatigue",e:"😴",n:"Fatigué·e",col:"#E8DFF5",exp:"La fatigue dit que ton corps ou ta tête a besoin d'un peu de repos.",tec:"Étire-toi tout doucement, bâille un grand coup, et bois un peu d'eau."},
+    {k:"calme",e:"🌿",n:"Calme",col:"#BDEAD7",exp:"Le calme, c'est quand tout est doux à l'intérieur. Quelle belle émotion !",tec:"Profite de ce moment : respire lentement et souris à Neuroo. 🌸"}
+  ];
+  (function(){
+    var g=document.getElementById('emo-grid'); var h="";
+    for(var i=0;i<EMOS.length;i++){ h+='<button data-k="'+EMOS[i].k+'"><span class="e">'+EMOS[i].e+'</span><span class="n">'+EMOS[i].n+'</span></button>'; }
+    g.innerHTML=h;
+    g.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      var k=b.getAttribute('data-k'); var em=null;
+      for(var i=0;i<EMOS.length;i++){ if(EMOS[i].k===k) em=EMOS[i]; }
+      var btns=g.querySelectorAll('button'); for(var j=0;j<btns.length;j++) btns[j].classList.remove('on');
+      b.classList.add('on');
+      var f=document.getElementById('nface'); f.textContent=em.e; f.style.background="radial-gradient(circle at 40% 35%,#fff,"+em.col+")"; f.style.borderColor=em.col;
+      document.getElementById('emo-dlg').innerHTML = dlg("educa","Educa", em.exp) + dlg("neuroo","Neuroo", "On essaie ? "+em.tec);
+    });
+  })();
+
+  /* ---------- M4 Coffre ---------- */
+  var TRESORS=[
+    {e:"☁️",t:"Respirer un nuage",d:"Imagine un nuage tout doux. Inspire-le, puis souffle-le très loin."},
+    {e:"🎨",t:"Dessiner sa colère",d:"Prends un crayon et gribouille fort ce que tu ressens sur une feuille."},
+    {e:"💃",t:"Danser avec Neuroo",d:"Mets une musique dans ta tête et bouge pendant 10 secondes !"},
+    {e:"🧸",t:"Le câlin-coussin",d:"Serre un coussin très fort, puis relâche. Encore 2 fois."},
+    {e:"💧",t:"L'eau fraîche",d:"Bois quelques gorgées d'eau tout doucement, en fermant les yeux."},
+    {e:"🐢",t:"La tortue lente",d:"Fais tout au ralenti pendant 20 secondes, comme une tortue tranquille."},
+    {e:"🌟",t:"Les 3 mercis",d:"Dis 3 choses pour lesquelles tu peux dire merci aujourd'hui."},
+    {e:"🖐️",t:"La main calme",d:"Suis les contours de ta main avec ton doigt : 5 doigts, 5 souffles."},
+    {e:"🐉",t:"Le souffle du dragon",d:"Inspire par le nez, souffle fort par la bouche comme un dragon, 3 fois."},
+    {e:"🌸",t:"Sentir la fleur",d:"Imagine une fleur : sens-la doucement (inspire), puis souffle sur elle (expire)."}
+  ];
+  function ouvrirCoffre(){
+    var t=TRESORS[Math.floor(Math.random()*TRESORS.length)];
+    document.getElementById('coffre').textContent="🧰";
+    document.getElementById('tresor').innerHTML='<div class="carte-tresor"><div class="te">'+t.e+'</div><h3>'+t.t+'</h3><p>'+t.d+'</p></div>'+dlg("neuroo","Neuroo","On l'essaie ensemble, puis on peut en tirer une autre !");
+  }
+
+  /* ---------- M5 Carnet d'étoiles ---------- */
+  function getStars(){ try{ return parseInt(localStorage.getItem('neuroo-etoiles')||'0',10)||0; }catch(e){ return 0; } }
+  function setStars(n){ try{ localStorage.setItem('neuroo-etoiles', n); }catch(e){} renderStars(); }
+  function renderStars(){
+    var n=getStars();
+    document.getElementById('star-count').textContent = n>0 ? ("Tu as "+n+" étoile"+(n>1?"s":"")+" ! ") : "";
+    var jar=""; for(var i=0;i<n && i<40;i++) jar+="⭐";
+    document.getElementById('jar').textContent=jar;
+  }
+  function gagnerEtoile(){
+    var checks=document.querySelectorAll('#checks input'); var any=false;
+    for(var i=0;i<checks.length;i++){ if(checks[i].checked) any=true; }
+    if(!any){ document.getElementById('jar').textContent="🌱 Coche au moins une chose que tu as faite !"; return; }
+    setStars(getStars()+1);
+    for(var j=0;j<checks.length;j++){ checks[j].checked=false; }
+    var el=document.getElementById('jar'); el.style.transform="scale(1.2)"; setTimeout(function(){el.style.transform="";},200);
+    document.getElementById('star-count').innerHTML = document.getElementById('star-count').textContent + "<br><span style='color:var(--teal-titre);font-weight:700'>Mā shā' Allāh, bravo ! 🌟</span>";
+  }
+  function resetEtoiles(){ setStars(0); }
+
+  /* ---------- M6 Histoire à choix ---------- */
+  var HISTOIRES=[
+    {
+      scene:"Imagine : tu es à la récré et un copain prend ton ballon sans demander. Tu sens la colère monter dans ton ventre. Que fait Neuroo ?",
+      choix:[
+        {t:"Il crie très fort tout de suite.",r:"Crier fait sortir la colère… mais ça peut faire de la peine et ça ne règle pas tout. Neuroo essaie autre chose la prochaine fois. 💛"},
+        {t:"Il souffle comme un dragon, puis il dit : « Rends-moi mon ballon, s'il te plaît. »",r:"Bravo ! 🌟 Neuroo calme d'abord son corps, puis il parle avec des mots. C'est courageux et malin !"},
+        {t:"Il garde tout dans son ventre sans rien dire.",r:"Garder la colère dans le ventre, ça serre très fort à l'intérieur. Neuroo préfère la faire sortir doucement, avec des mots ou un souffle."}
+      ]
+    },
+    {
+      scene:"Ce soir, c'est l'heure de dormir mais ta tête est pleine de pensées. Tu te sens un peu inquiet·e. Que fait Neuroo ?",
+      choix:[
+        {t:"Il allume tous les écrans pour ne plus y penser.",r:"Les écrans réveillent encore plus le cerveau. Neuroo cherche quelque chose de plus doux pour se calmer. 🌙"},
+        {t:"Il respire lentement et nomme 3 choses douces de sa journée.",r:"Bravo ! 🌟 Respirer et penser à du doux aide le corps à se préparer au sommeil."},
+        {t:"Il se fâche contre lui-même parce qu'il n'arrive pas à dormir.",r:"Se fâcher ajoute de la tension. Neuroo se parle gentiment : « c'est ok, je me pose tout doucement ». 🫶"}
+      ]
+    }
+  ];
+  var hIdx=0;
+  function renderHistoire(){
+    var h=HISTOIRES[hIdx];
+    document.getElementById('scene').textContent=h.scene;
+    document.getElementById('histo-rep').innerHTML="";
+    document.getElementById('histo-nav').innerHTML="";
+    var c=document.getElementById('choix'); c.innerHTML="";
+    h.choix.forEach(function(opt){
+      var b=document.createElement('button'); b.textContent=opt.t;
+      b.onclick=function(){
+        document.getElementById('histo-rep').innerHTML=dlg("neuroo","Neuroo",opt.r);
+        var nav=document.getElementById('histo-nav');
+        nav.innerHTML = (hIdx < HISTOIRES.length-1)
+          ? '<button class="big-btn sec" onclick="nextHistoire()">▶ Une autre histoire</button>'
+          : '<button class="big-btn calm" onclick="go(\'home\')">🏠 Revenir aux modules</button>';
+      };
+      c.appendChild(b);
+    });
+  }
+  function nextHistoire(){ hIdx=(hIdx+1)%HISTOIRES.length; renderHistoire(); window.scrollTo(0,0); }
+
+  renderStars(); renderHistoire();
+</script>
 </body>
 </html>
