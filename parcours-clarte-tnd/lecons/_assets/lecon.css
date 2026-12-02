@@ -206,3 +206,37 @@ body{
 @media(max-width:520px){
   .cards4,.cards3{grid-template-columns:1fr}
 }
+
+/* ============================================================
+   MODE DIAPOSITIVES (injecté par lecon-diapo.js)
+   ============================================================ */
+.diapo-toggle{position:fixed;right:16px;bottom:16px;z-index:60;background:var(--l-petrole);color:#fff;border:none;
+  border-radius:999px;padding:.75em 1.3em;font-family:var(--l-sans);font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(33,91,110,.25)}
+.diapo-toggle:hover{background:var(--l-petrole-soft)}
+body.diapo .diapo-toggle{display:none}
+
+.diapo-progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:80;display:none}
+body.diapo .diapo-progress{display:block}
+.diapo-progress-in{height:100%;width:0;background:var(--l-rose);transition:width .25s ease}
+
+.diapo-bar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:80;display:none;
+  align-items:center;gap:.4rem;background:#fff;border:1px solid var(--l-frame-bord);border-radius:999px;
+  padding:.4rem .5rem;box-shadow:0 10px 30px rgba(33,91,110,.2)}
+body.diapo .diapo-bar{display:flex}
+.diapo-btn{background:var(--l-frame);border:none;border-radius:999px;padding:.55em 1em;font-family:var(--l-sans);
+  font-weight:800;color:var(--l-petrole);cursor:pointer;font-size:1rem;line-height:1}
+.diapo-btn:hover{background:var(--c-mint-bg)}
+.diapo-btn.exit{background:var(--l-petrole);color:#fff}
+.diapo-btn:disabled{opacity:.35;cursor:default}
+.diapo-count{font-weight:800;color:var(--l-petrole-soft);min-width:64px;text-align:center}
+
+/* une diapo à la fois, plein écran */
+body.diapo{overflow:hidden}
+body.diapo .lecon-topbar{position:fixed;top:0;left:0;right:0}
+body.diapo .lecon-wrap{padding-top:3.6rem;height:100vh;max-width:1080px}
+body.diapo .slide{display:none}
+body.diapo .slide.is-active{display:block;margin:0;max-height:calc(100vh - 6.6rem);overflow:auto;
+  animation:diapoFade .3s ease}
+@keyframes diapoFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){ .diapo-progress-in{transition:none} body.diapo .slide.is-active{animation:none} }
